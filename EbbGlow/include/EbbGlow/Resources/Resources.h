@@ -8,6 +8,7 @@
 #include <EbbGlow/Resources/SharedShader.h>
 #include <EbbGlow/Resources/SharedSound.h>
 #include <EbbGlow/Resources/SharedTexture.h>
+#include <EbbGlow/Resources/SharedDynamicFont.h>
 
 namespace ebbglow
 {

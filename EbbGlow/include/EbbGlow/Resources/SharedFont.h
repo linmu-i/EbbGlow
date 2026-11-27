@@ -7,7 +7,7 @@ namespace ebbglow::resource
 	enum class FontType : uint8_t
 	{
 		Default,
-		Sdf
+		SDF
 	};
 
 	class SharedFont

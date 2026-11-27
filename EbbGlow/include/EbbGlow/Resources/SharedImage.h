@@ -5,6 +5,13 @@
 
 namespace ebbglow::resource
 {
+	enum class PixelFormat : uint8_t
+	{
+		R8G8B8A8,
+		GrayScale,
+		Other
+	};
+
 	class SharedImage
 	{
 	private:
@@ -39,10 +46,5 @@ namespace ebbglow::resource
 		void release() noexcept;
 	};
 
-	enum class PixelFormat : uint8_t
-	{
-		R8G8B8A8,
-		GrayScale,
-		Other
-	};
+	
 }

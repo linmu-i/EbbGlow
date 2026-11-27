@@ -11,6 +11,7 @@ namespace ebbglow::utils
 					while (true)
 					{
 						std::function<void()> task;
+
 						{
 							std::unique_lock lock(threadMutex);
 
@@ -20,9 +21,10 @@ namespace ebbglow::utils
 								return;
 							}
 							task = std::move(tasks.front());
+							++activeCount;
 							tasks.pop();
 						}
-						++activeCount;
+						
 						task();
 						--activeCount;
 						{

@@ -1,4 +1,5 @@
 #include <raylib.h>
+#include <rlgl.h>
 #include <cmath>
 #include <EbbGlow/Graphics/Graphics.h>
 #include <EbbGlow/Utils/Control.h>
@@ -326,6 +327,54 @@ namespace ebbglow::gfx
 		::DrawTextCodepoints(*static_cast<const Font*>(font.get()), codepoints.data(), static_cast<int>(codepoints.size()), RLVec2(position), fontSize, spacing, RLColor(tint));
 	}
 
+	void DrawTextCodepoints(rsc::SharedDynamicFont& font, const std::vector<int32_t>& codepoints, Vec2 position, float fontSize, float spacing, Color tint)
+	{
+		Vec2 cursor = position;
+		float scale = fontSize / font.fontSize();
+		for (int32_t codepoint : codepoints)
+		{
+			if (codepoint == '\n')
+			{
+				cursor.x = position.x;
+				cursor.y += (font.fontSize() + font.lineGap()) * scale;
+				continue;
+			}
+			const auto& glyph = font.getGlyphInfo(codepoint);
+			if (!glyph.glyphInfoOpt) continue;
+			if (glyph.textureInfoOpt)
+			{
+				Rect destRect{ cursor.x + glyph.glyphInfoOpt->offsetX * scale, cursor.y + glyph.glyphInfoOpt->offsetY * scale, glyph.textureInfoOpt->rect.width * scale, glyph.textureInfoOpt->rect.height * scale };
+				DrawTextureRegionToRegion(glyph.textureInfoOpt->texture, glyph.textureInfoOpt->rect, destRect, Vec2{ 0.0f, 0.0f }, 0.0f, tint);
+			}
+			cursor.x += glyph.glyphInfoOpt->advanceX * scale + spacing;
+		}
+	}
+
+	void DrawText(rsc::SharedDynamicFont& font, const std::string& text, Vec2 position, float fontSize, float spacing, Color tint, Vec2 pivot, float rotation)
+	{
+		rlPushMatrix();
+
+		rlTranslatef(position.x + pivot.x, position.y + pivot.y, 0.0f);
+		rlRotatef(rotation, 0.0f, 0.0f, 1.0f);
+		rlTranslatef(-pivot.x, -pivot.y, 0.0f);
+
+		font.uploadGlyphTexture();
+
+		std::vector<int32_t> codepoints;
+		int codepointsCount = 0;
+		auto* codepointsPtr = ::LoadCodepoints(text.c_str(), &codepointsCount);
+		codepoints.reserve(codepointsCount);
+		for (int i = 0; i < codepointsCount; ++i)
+		{
+			codepoints.push_back(codepointsPtr[i]);
+		}
+		::UnloadCodepoints(codepointsPtr);
+
+		DrawTextCodepoints(const_cast<rsc::SharedDynamicFont&>(font), codepoints, {}, fontSize, spacing, tint);
+
+		rlPopMatrix();
+	}
+
 	const char* DefaultSDFShaderCode = R"(
 #version 330
 in vec2 fragTexCoord;
@@ -336,8 +385,8 @@ uniform sampler2D texture0;
 
 void main()
 {
-	vec2 params = vec2(0.5, 0.05);
-	float d = texture(texture0, fragTexCoord).a;
+	vec2 params = vec2(0.48, 0.02);
+	float d = texture(texture0, fragTexCoord).r;
 	float a = smoothstep(params.x - params.y, params.x + params.y, d);
 	finalColor = vec4(fragColor.rgb, fragColor.a * a);
 }

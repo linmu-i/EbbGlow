@@ -50,7 +50,7 @@ namespace ebbglow::utils
 			rsc::SharedFont result = creator.CreateFont(font);
 			return result;
 		}
-		else if (type == rsc::FontType::Sdf)
+		else if (type == rsc::FontType::SDF)
 		{
 			if (strcmp(p, ".ttf"))
 			{

@@ -50,6 +50,7 @@ set(RESOURCES_SOURCES
 	"src/EbbGlow/Resources/SharedSound.cpp"
 	"src/EbbGlow/Resources/SharedTexture.cpp"
 	"src/EbbGlow/Resources/ResourceCreator.cpp"
+	"src/EbbGlow/Resources/SharedDynamicFont.cpp"
 )
 
 set(UI_YUI_SOURCES

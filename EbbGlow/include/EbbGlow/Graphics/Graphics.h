@@ -50,6 +50,9 @@ namespace ebbglow::gfx
 	void DrawText(const rsc::SharedFont& font, const std::string& text, Vec2 position, float fontSize, float spacing, Color tint = colors::White, Vec2 origin = { 0.0f, 0.0f }, float rotation = 0.0f);
 	void DrawTextCodepoints(const rsc::SharedFont& font, const std::vector<int32_t>& codepoints, Vec2 position, float fontSize, float spacing, Color tint = colors::White);
 
+	void DrawText(rsc::SharedDynamicFont& font, const std::string& text, Vec2 position, float fontSize, float spacing, Color tint = colors::White, Vec2 origin = { 0.0f, 0.0f }, float rotation = 0.0f);
+	void DrawTextCodepoints(rsc::SharedDynamicFont& font, const std::vector<int32_t>& codepoints, Vec2 position, float fontSize, float spacing, Color tint = colors::White);
+
 	rsc::SharedShader& GetDefaultSDFShader();
 	void DrawSDFText(const rsc::SharedFont& font, const std::string& text, Vec2 position, float fontSize, float spacing, Color tint = colors::White, Vec2 origin = { 0.0f, 0.0f }, float rotation = 0.0f, const rsc::SharedShader& shader = GetDefaultSDFShader());
 	void DrawSDFTextCodepoints(const rsc::SharedFont& font, const std::vector<int32_t>& codepoints, Vec2 position, float fontSize, float spacing, Color tint = colors::White, const rsc::SharedShader& shader = GetDefaultSDFShader());
