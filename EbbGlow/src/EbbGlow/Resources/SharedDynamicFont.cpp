@@ -275,7 +275,7 @@ namespace ebbglow::resource
 		}
 	}
 
-	bool SharedDynamicFont::syncGenerateBitmapGlyph(int32_t codepoint) noexcept
+	bool SharedDynamicFont::syncGenerateBitmapGlyph(int32_t codepoint) const noexcept
 	{
 		if (!data)
 		{
@@ -330,7 +330,7 @@ namespace ebbglow::resource
 		return true;
 	}
 
-	GlyphGenerateResult SharedDynamicFont::asyncGenerateBitmapGlyph(int32_t codepoint) noexcept
+	GlyphGenerateResult SharedDynamicFont::asyncGenerateBitmapGlyph(int32_t codepoint) const noexcept
 	{
 		if (!data)
 		{
@@ -397,7 +397,7 @@ namespace ebbglow::resource
 		return result;
 	}
 
-	bool SharedDynamicFont::syncGenerateSDFGlyph(int32_t codepoint, float onedgeValue, int sdfPadding, float sdfScale) noexcept
+	bool SharedDynamicFont::syncGenerateSDFGlyph(int32_t codepoint, float onedgeValue, int sdfPadding, float sdfScale) const noexcept
 	{
 		if (!data)
 		{
@@ -445,7 +445,7 @@ namespace ebbglow::resource
 		return true;
 	}
 
-	GlyphGenerateResult SharedDynamicFont::asyncGenerateSDFGlyph(int32_t codepoint, float onedgeValue, int sdfPadding, float sdfScale) noexcept
+	GlyphGenerateResult SharedDynamicFont::asyncGenerateSDFGlyph(int32_t codepoint, float onedgeValue, int sdfPadding, float sdfScale) const noexcept
 	{
 		if (!data)
 		{
@@ -505,7 +505,7 @@ namespace ebbglow::resource
 		return result;
 	}
 
-	void SharedDynamicFont::uploadGlyphTexture() noexcept
+	void SharedDynamicFont::uploadGlyphTexture() const noexcept
 	{
 		if (!data) return;
 		auto& block = *reinterpret_cast<DynamicFontBlock*>(data);
@@ -722,12 +722,11 @@ namespace ebbglow::resource
 		}
 	}
 
-	Glyph& SharedDynamicFont::getGlyphInfo(int32_t codepoint) noexcept
+	Glyph SharedDynamicFont::getGlyphInfo(int32_t codepoint) const noexcept
 	{
-		static Glyph emptyGlyph;
 		if (!data)
 		{
-			return emptyGlyph;
+			return {};
 		}
 		auto& block = *reinterpret_cast<DynamicFontBlock*>(data);
 		auto it = block.glyphs.find(codepoint);
@@ -738,7 +737,7 @@ namespace ebbglow::resource
 
 		if (block.failToLoad.find(codepoint) != block.failToLoad.end())
 		{
-			return emptyGlyph;
+			return {};
 		}
 
 		if (block.fontType == FontType::SDF)
@@ -756,14 +755,14 @@ namespace ebbglow::resource
 				case GlyphGenerateResult::InvalidFont:
 				case GlyphGenerateResult::UnknownError:
 					block.failToLoad.insert(codepoint);
-					return emptyGlyph;
+					return {};
 				}
 			}
 			else
 			{
 				if (!syncGenerateSDFGlyph(codepoint, block.onedgeValue, block.sdfPadding, block.sdfScale))
 				{
-					return emptyGlyph;
+					return {};
 				}
 				return block.glyphs[codepoint];
 			}
@@ -783,14 +782,14 @@ namespace ebbglow::resource
 				case GlyphGenerateResult::InvalidFont:
 				case GlyphGenerateResult::UnknownError:
 					block.failToLoad.insert(codepoint);
-					return emptyGlyph;
+					return {};
 				}
 			}
 			else
 			{
 				if (!syncGenerateBitmapGlyph(codepoint))
 				{
-					return emptyGlyph;
+					return {};
 				}
 				return block.glyphs[codepoint];
 			}

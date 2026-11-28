@@ -327,10 +327,11 @@ namespace ebbglow::gfx
 		::DrawTextCodepoints(*static_cast<const Font*>(font.get()), codepoints.data(), static_cast<int>(codepoints.size()), RLVec2(position), fontSize, spacing, RLColor(tint));
 	}
 
-	void DrawTextCodepoints(rsc::SharedDynamicFont& font, const std::vector<int32_t>& codepoints, Vec2 position, float fontSize, float spacing, Color tint)
+	void DrawTextCodepoints(const rsc::SharedDynamicFont& font, const std::vector<int32_t>& codepoints, Vec2 position, float fontSize, float spacing, Color tint)
 	{
 		Vec2 cursor = position;
 		float scale = fontSize / font.fontSize();
+		cursor.y += font.ascent() * scale;
 		for (int32_t codepoint : codepoints)
 		{
 			if (codepoint == '\n')
@@ -339,7 +340,7 @@ namespace ebbglow::gfx
 				cursor.y += (font.fontSize() + font.lineGap()) * scale;
 				continue;
 			}
-			const auto& glyph = font.getGlyphInfo(codepoint);
+			auto glyph = font.getGlyphInfo(codepoint);
 			if (!glyph.glyphInfoOpt) continue;
 			if (glyph.textureInfoOpt)
 			{
@@ -350,7 +351,7 @@ namespace ebbglow::gfx
 		}
 	}
 
-	void DrawText(rsc::SharedDynamicFont& font, const std::string& text, Vec2 position, float fontSize, float spacing, Color tint, Vec2 pivot, float rotation)
+	void DrawText(const rsc::SharedDynamicFont& font, const std::string& text, Vec2 position, float fontSize, float spacing, Color tint, Vec2 pivot, float rotation)
 	{
 		rlPushMatrix();
 
@@ -435,6 +436,11 @@ void main()
 		static rsc::ResourceCreator creator;
 		static rsc::SharedShader defaultShader = creator.CreateShader(LoadShaderFromMemory(nullptr, DefaultSDFShaderCode));
 		return defaultShader;
+	}
+
+	void SetDefaultSDFShader(const rsc::SharedShader& shader)
+	{
+		GetDefaultSDFShader() = shader;
 	}
 
 	rsc::SharedShader& GetDefaultAAShader()

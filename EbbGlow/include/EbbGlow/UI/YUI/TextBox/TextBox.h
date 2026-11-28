@@ -11,7 +11,7 @@ namespace ebbglow::ui::yui
 		std::string text;
 		float textSize = 32.0f;
 		float spacing = 3.0f;
-		rsc::SharedFont font;
+		rsc::SharedDynamicFont font;
 		Color textColor;
 	};
 

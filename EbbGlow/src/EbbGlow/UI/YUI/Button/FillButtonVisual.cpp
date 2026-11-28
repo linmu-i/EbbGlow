@@ -19,8 +19,15 @@ namespace ebbglow::ui::yui
 		Vec2 textPos = rectScaled.center() - (textSize * 0.5f);
 		Vec2 textPivot = transform.pivot - textPos;
 		textPos += transform.position;
-
-		gfx::DrawText(visual.font, visual.text, textPos, visual.fontSize * transform.scale, visual.spacing * transform.scale, visual.textColor, textPivot, transform.rotation);
+		if (visual.font.fontType() == rsc::FontType::SDF)
+		{
+			ShaderModeGuard guard{ gfx::GetDefaultSDFShader() };
+			gfx::DrawText(visual.font, visual.text, textPos, visual.fontSize * transform.scale, visual.spacing * transform.scale, visual.textColor, textPivot, transform.rotation);
+		}
+		else
+		{
+			gfx::DrawText(visual.font, visual.text, textPos, visual.fontSize * transform.scale, visual.spacing * transform.scale, visual.textColor, textPivot, transform.rotation);
+		}
 		gfx::DrawRectRounded(rect.offsetOf(transform.position).extendOf({ 2.0f, 2.0f }).offsetOf({-1.0f, -1.0f}), visual.roundness, Color{ 255, 255, 255, static_cast<uint8_t>(255 * visual.interpolation) }, transform.scale, transform.rotation, transform.pivot);
 		if (viewPort.has_value())
 		{

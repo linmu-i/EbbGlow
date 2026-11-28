@@ -17,6 +17,45 @@ namespace ebbglow::utils
 		return { result.x, result.y };
 	}
 
+	Vec2 MeasureTextSize(const rsc::SharedDynamicFont& font, const std::string& text, float textSize, float spacing) noexcept
+	{
+		if (!font.valid()) return{};
+		if (text.empty()) return{};
+
+		float lineWidth = 0;
+
+		float scale = textSize / font.fontSize();
+		float lineGap = font.lineGap() * scale;
+
+		Vec2 result{ 0, textSize + lineGap };
+
+		for (size_t i = 0; i < text.size();)
+		{
+			int codepointSize = 0;
+			int codepoint = GetCodepointNext(&text[i], &codepointSize);
+			i += codepointSize;
+
+			if (codepoint == '\n')
+			{
+				result.x = std::max(result.x, lineWidth);
+				result.y += (textSize + lineGap);
+				lineWidth = 0;
+				continue;
+			}
+			
+			auto glyph = font.getGlyphInfo(codepoint);
+			if (glyph.glyphInfoOpt)
+			{
+				lineWidth += glyph.glyphInfoOpt->advanceX * scale + spacing;
+			}
+		}
+		result.x = std::max(result.x, lineWidth);
+
+		if (result.x > 0) result.x -= spacing;
+		result.y -= lineGap;
+		return { result.x, result.y };
+	}
+
 	rsc::SharedFont DynamicLoadFont(const rsc::SharedFile& fontData, const std::vector<int>& codepoints, float fontSize, rsc::FontType type) noexcept
 	{
 		if (!fontData.valid()) return rsc::SharedFont();
@@ -401,19 +440,6 @@ std::vector<std::vector<int>> TextLineCalculateWithWordWrap(
 
 	return result;
 }
-
-	//警告，会破坏RenderTexture，调用请确保RenderTexture无其他副本
-	rsc::SharedTexture2D TakeTextureFromRenderTexture(rsc::SharedRenderTexture2D&& renderTexture) noexcept
-	{
-		if (!renderTexture.valid()) return rsc::SharedTexture2D();
-		::Texture2D texture = static_cast<RenderTexture2D*>(renderTexture.get())->texture;
-		static_cast<RenderTexture2D*>(renderTexture.get())->texture = {};
-		rsc::SharedRenderTexture cleanup = std::move(renderTexture);
-		static rsc::ResourceCreator creator;
-		SetTextureFilter(texture, TEXTURE_FILTER_BILINEAR);
-		rsc::SharedTexture2D result = creator.CreateTexture(texture);
-		return result;
-	}
 
 	float GetFrameTime() noexcept
 	{

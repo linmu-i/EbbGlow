@@ -90,7 +90,7 @@ namespace ebbglow::ui::yui::layout
 
 		uint8_t layerDepth = 8;
 
-		rsc::SharedFont font;
+		rsc::SharedDynamicFont font;
 		float fontSize = 24.0f;
 		float spacing = 1.0f;
 
@@ -124,7 +124,7 @@ namespace ebbglow::ui::yui::layout
 
 		uint8_t layerDepth = 8;
 
-		rsc::SharedFont font;
+		rsc::SharedDynamicFont font;
 		float fontSize = 24.0f;
 		float spacing = 1.0f;
 
@@ -176,7 +176,7 @@ namespace ebbglow::ui::yui::layout
 
 		Color textColor = 0x2563ebff;
 		uint8_t layerDepth = 8;
-		rsc::SharedFont font;
+		rsc::SharedDynamicFont font;
 		float textSize = 24.0f;
 		float spacing = 1.0f;
 		std::string text;

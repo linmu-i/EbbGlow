@@ -63,15 +63,15 @@ namespace ebbglow::resource
 
 		~SharedDynamicFont() noexcept;
 
-		bool syncGenerateBitmapGlyph(int32_t codepoint) noexcept;
-		GlyphGenerateResult asyncGenerateBitmapGlyph(int32_t codepoint) noexcept;
+		bool syncGenerateBitmapGlyph(int32_t codepoint) const noexcept;
+		GlyphGenerateResult asyncGenerateBitmapGlyph(int32_t codepoint) const noexcept;
 
-		bool syncGenerateSDFGlyph(int32_t codepoint, float onedgeValue, int sdfPadding, float sdfScale) noexcept;
-		GlyphGenerateResult asyncGenerateSDFGlyph(int32_t codepoint, float onedgeValue, int sdfPadding, float sdfScale) noexcept;
+		bool syncGenerateSDFGlyph(int32_t codepoint, float onedgeValue, int sdfPadding, float sdfScale) const noexcept;
+		GlyphGenerateResult asyncGenerateSDFGlyph(int32_t codepoint, float onedgeValue, int sdfPadding, float sdfScale) const noexcept;
 
-		void uploadGlyphTexture() noexcept;
+		void uploadGlyphTexture() const noexcept;
 
-		Glyph& getGlyphInfo(int32_t codepoint) noexcept;
+		Glyph getGlyphInfo(int32_t codepoint) const noexcept;
 
 		int fontSize() const noexcept;
 		FontType fontType() const noexcept;

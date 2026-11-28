@@ -7,13 +7,21 @@ namespace ebbglow::ui::yui
 {
 	void TextBoxDraw::draw()
 	{
-		if (!textBox.font)
+		if (!textBox.font.valid())
 			return;
 
 		if (viewPort.has_value()) BeginScissorMode(*viewPort);
 		Vec2 finalPos = (transform.position + transform.pivot * (1 - transform.scale));
 		
-		gfx::DrawText(textBox.font, textBox.text, finalPos, textBox.textSize * transform.scale, textBox.spacing * transform.scale, textBox.textColor, transform.pivot * transform.scale, transform.rotation);
+		if (textBox.font.fontType() == rsc::FontType::SDF)
+		{
+			ShaderModeGuard guard{ gfx::GetDefaultSDFShader() };
+			gfx::DrawText(textBox.font, textBox.text, finalPos, textBox.textSize * transform.scale, textBox.spacing * transform.scale, textBox.textColor, transform.pivot * transform.scale, transform.rotation);
+		}
+		else
+		{
+			gfx::DrawText(textBox.font, textBox.text, finalPos, textBox.textSize * transform.scale, textBox.spacing * transform.scale, textBox.textColor, transform.pivot * transform.scale, transform.rotation);
+		}
 		if (viewPort.has_value()) EndScissorMode();
 	}
 

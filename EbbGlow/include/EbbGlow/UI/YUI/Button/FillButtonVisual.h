@@ -12,7 +12,7 @@ namespace ebbglow::ui::yui
 		Color borderColor;
 		Color textColor;
 
-		rsc::SharedFont font;
+		rsc::SharedDynamicFont font;
 		float fontSize = 24.0f;
 		float spacing = 1.0f;
 		std::string text;

@@ -26,7 +26,7 @@ namespace ebbglow::ui::yui
 		Color lightColor;                          ///< 浅色 L：light 主题常态填充、dark 主题按下填充
 		InvertButtonTheme theme = InvertButtonTheme::Dark; ///< 主题（默认深色）
 
-		rsc::SharedFont font;                     ///< 按钮文字字体
+		rsc::SharedDynamicFont font;                     ///< 按钮文字字体
 		float fontSize = 24.0f;                   ///< 文字大小
 		float spacing = 1.0f;                     ///< 文字字距
 		std::string text;                         ///< 按钮文字内容
@@ -47,7 +47,7 @@ namespace ebbglow::ui::yui
 		Color fill;                               ///< 已解析的填充色
 		Color border;                             ///< 已解析的边框色
 		Color textColor;                          ///< 已解析的文字色
-		rsc::SharedFont font;                     ///< 按钮文字字体
+		rsc::SharedDynamicFont font;              ///< 按钮文字字体
 		float fontSize;                           ///< 文字大小
 		float spacing;                            ///< 文字字距
 		std::string text;                         ///< 按钮文字内容
@@ -68,7 +68,7 @@ namespace ebbglow::ui::yui
 		/// @param roundness 圆角比例。
 		InvertButtonVisualDraw(Rect rect, Transform transform, std::optional<Rect> viewPort,
 			Color fill, Color border, Color textColor,
-			const rsc::SharedFont& font, float fontSize, float spacing,
+			const rsc::SharedDynamicFont& font, float fontSize, float spacing,
 			const std::string& text, float roundness);
 		void draw() override;
 	};

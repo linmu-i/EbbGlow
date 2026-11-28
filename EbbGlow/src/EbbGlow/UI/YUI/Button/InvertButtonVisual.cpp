@@ -20,7 +20,7 @@ namespace ebbglow::ui::yui
 
 	InvertButtonVisualDraw::InvertButtonVisualDraw(Rect rect, Transform transform, std::optional<Rect> viewPort,
 		Color fill, Color border, Color textColor,
-		const rsc::SharedFont& font, float fontSize, float spacing,
+		const rsc::SharedDynamicFont& font, float fontSize, float spacing,
 		const std::string& text, float roundness) :
 		rect(rect), transform(transform), viewPort(std::move(viewPort)), fill(fill), border(border), textColor(textColor),
 		font(font), fontSize(fontSize), spacing(spacing), text(text), roundness(roundness)
@@ -49,7 +49,15 @@ namespace ebbglow::ui::yui
 			Vec2 textPivot = transform.pivot - textPos;
 			textPos += transform.position;
 
-			gfx::DrawText(font, text, textPos, fontSize * transform.scale, spacing * transform.scale, textColor, textPivot, transform.rotation);
+			if (font.fontType() == rsc::FontType::SDF)
+			{
+				ShaderModeGuard guard{ gfx::GetDefaultSDFShader() };
+				gfx::DrawText(font, text, textPos, fontSize * transform.scale, spacing * transform.scale, textColor, textPivot, transform.rotation);
+			}
+			else
+			{
+				gfx::DrawText(font, text, textPos, fontSize * transform.scale, spacing * transform.scale, textColor, textPivot, transform.rotation);
+			}
 		}
 
 		if (viewPort.has_value())
