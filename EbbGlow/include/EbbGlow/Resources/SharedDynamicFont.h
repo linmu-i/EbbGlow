@@ -50,6 +50,14 @@ namespace ebbglow::resource
 	private:
 		void* data = nullptr;
 
+		bool syncGenerateBitmapGlyph(int32_t codepoint) const noexcept;
+		GlyphGenerateResult asyncGenerateBitmapGlyph(int32_t codepoint) const noexcept;
+
+		bool syncGenerateSDFGlyph(int32_t codepoint, float onedgeValue, int sdfPadding, float sdfScale) const noexcept;
+		GlyphGenerateResult asyncGenerateSDFGlyph(int32_t codepoint, float onedgeValue, int sdfPadding, float sdfScale) const noexcept;
+
+		void uploadGlyphTexture() const noexcept;
+
 	public:
 		SharedDynamicFont() noexcept;
 		SharedDynamicFont(const std::filesystem::path& fontPath, int fontSize, FontType fontType, utils::ThreadPool* threadPool = nullptr, int texturePageWidth = 2048, int texturePageHeight = 2048) noexcept;
@@ -62,14 +70,6 @@ namespace ebbglow::resource
 		SharedDynamicFont& operator=(SharedDynamicFont&& other) noexcept;
 
 		~SharedDynamicFont() noexcept;
-
-		bool syncGenerateBitmapGlyph(int32_t codepoint) const noexcept;
-		GlyphGenerateResult asyncGenerateBitmapGlyph(int32_t codepoint) const noexcept;
-
-		bool syncGenerateSDFGlyph(int32_t codepoint, float onedgeValue, int sdfPadding, float sdfScale) const noexcept;
-		GlyphGenerateResult asyncGenerateSDFGlyph(int32_t codepoint, float onedgeValue, int sdfPadding, float sdfScale) const noexcept;
-
-		void uploadGlyphTexture() const noexcept;
 
 		Glyph getGlyphInfo(int32_t codepoint) const noexcept;
 

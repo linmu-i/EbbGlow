@@ -113,9 +113,6 @@ namespace
 
 		int bufferHeight = 0;
 		std::vector<uint8_t> uploadBuf;
-		
-		std::unordered_set<int32_t> failToLoad;
-
 		SharedFile fontFile;
 
 		int padding = 0;
@@ -287,14 +284,16 @@ namespace ebbglow::resource
 		{
 			return false;
 		}
-		if (block.failToLoad.find(codepoint) != block.failToLoad.end())
-		{
-			return false;
-		}
 		if (block.glyphs.find(codepoint) != block.glyphs.end())
 		{
 			return true;
 		}
+
+		int advanceX = 0;
+		stbtt_GetCodepointHMetrics(&block.info, codepoint, &advanceX, nullptr);
+		Glyph glyph;
+		glyph.glyphInfoOpt = GlyphInfo{ .codepoint = codepoint, .advanceX = static_cast<int>(advanceX * block.scale) };
+		block.glyphs.insert({ codepoint, std::move(glyph) });
 
 		int xoff = 0;
 		int yoff = 0;
@@ -306,7 +305,6 @@ namespace ebbglow::resource
 		{
 			if (width > 0 && height > 0)
 			{
-				block.failToLoad.insert(codepoint);
 				return false;
 			}
 		}
@@ -320,12 +318,6 @@ namespace ebbglow::resource
 		GlyphGenerateResult result{ std::make_shared<std::atomic<uint8_t>>(GlyphGenerateResult::Success) };
 
 		block.generating.insert({ codepoint, { std::move(result), std::make_shared<GlyphDataBuffer>(std::move(buffer))}});
-
-		int advanceX = 0;
-		stbtt_GetCodepointHMetrics(&block.info, codepoint, &advanceX, nullptr);
-		Glyph glyph;
-		glyph.glyphInfoOpt = GlyphInfo{ .codepoint = codepoint, .advanceX = static_cast<int>(advanceX * block.scale) };
-		block.glyphs.insert({ codepoint, std::move(glyph) });
 
 		return true;
 	}
@@ -342,18 +334,9 @@ namespace ebbglow::resource
 		{
 			return GlyphGenerateResult{ std::make_shared<std::atomic<uint8_t>>(GlyphGenerateResult::Generating) };
 		}
-		if (block.failToLoad.find(codepoint) != block.failToLoad.end())
-		{
-			return GlyphGenerateResult{ std::make_shared<std::atomic<uint8_t>>(GlyphGenerateResult::UnknownError) };
-		}
 		if (block.glyphs.find(codepoint) != block.glyphs.end())
 		{
 			return GlyphGenerateResult{ std::make_shared<std::atomic<uint8_t>>(GlyphGenerateResult::Existed) };
-		}
-
-		if (!block.threadPool)
-		{
-			return GlyphGenerateResult{ std::make_shared<std::atomic<uint8_t>>(GlyphGenerateResult::UnknownError) };
 		}
 
 		int advanceX = 0;
@@ -408,10 +391,6 @@ namespace ebbglow::resource
 		{
 			return false;
 		}
-		if (block.failToLoad.find(codepoint) != block.failToLoad.end())
-		{
-			return false;
-		}
 		if (block.glyphs.find(codepoint) != block.glyphs.end())
 		{
 			return true;
@@ -455,10 +434,6 @@ namespace ebbglow::resource
 		if (block.generating.find(codepoint) != block.generating.end())
 		{
 			return GlyphGenerateResult{ std::make_shared<std::atomic<uint8_t>>(GlyphGenerateResult::Generating) };
-		}
-		if (block.failToLoad.find(codepoint) != block.failToLoad.end())
-		{
-			return GlyphGenerateResult{ std::make_shared<std::atomic<uint8_t>>(GlyphGenerateResult::UnknownError) };
 		}
 		if (block.glyphs.find(codepoint) != block.glyphs.end())
 		{
@@ -560,11 +535,6 @@ namespace ebbglow::resource
 					break;
 				}
 			}
-
-			for (auto codepoint : fail)
-			{
-				block.failToLoad.insert(codepoint);
-			}
 			for (auto codepoint : toErase)
 			{
 				block.generating.erase(codepoint);
@@ -614,7 +584,6 @@ namespace ebbglow::resource
 				if (!buf.buffer)
 				{
 					block.generating.erase(codepoint);
-					block.failToLoad.insert(codepoint);
 					continue;
 				}
 
@@ -642,7 +611,6 @@ namespace ebbglow::resource
 						break;
 					case PlaceResult::InvalidSize:
 					default:
-						block.failToLoad.insert(codepoint);
 						block.generating.erase(codepoint);
 						continue;
 					}
@@ -679,7 +647,6 @@ namespace ebbglow::resource
 
 			if (!buf.buffer)
 			{
-				block.failToLoad.insert(codepoint);
 				block.generating.erase(codepoint);
 				continue;
 			}
@@ -700,7 +667,6 @@ namespace ebbglow::resource
 				break;
 			case PlaceResult::InvalidSize:
 			default:
-				block.failToLoad.insert(codepoint);
 				block.generating.erase(codepoint);
 				continue;
 			}
@@ -735,11 +701,6 @@ namespace ebbglow::resource
 			return it->second;
 		}
 
-		if (block.failToLoad.find(codepoint) != block.failToLoad.end())
-		{
-			return {};
-		}
-
 		if (block.fontType == FontType::SDF)
 		{
 			if (block.threadPool)
@@ -754,7 +715,6 @@ namespace ebbglow::resource
 				case GlyphGenerateResult::InvalidCodepoint:
 				case GlyphGenerateResult::InvalidFont:
 				case GlyphGenerateResult::UnknownError:
-					block.failToLoad.insert(codepoint);
 					return {};
 				}
 			}
@@ -781,7 +741,6 @@ namespace ebbglow::resource
 				case GlyphGenerateResult::InvalidCodepoint:
 				case GlyphGenerateResult::InvalidFont:
 				case GlyphGenerateResult::UnknownError:
-					block.failToLoad.insert(codepoint);
 					return {};
 				}
 			}
