@@ -329,6 +329,8 @@ namespace ebbglow::gfx
 
 	void DrawTextCodepoints(const rsc::SharedDynamicFont& font, const std::vector<int32_t>& codepoints, Vec2 position, float fontSize, float spacing, Color tint)
 	{
+		font.uploadGlyphTexture();
+
 		Vec2 cursor = position;
 		float scale = fontSize / font.fontSize();
 		cursor.y += font.ascent() * scale;
@@ -361,17 +363,30 @@ namespace ebbglow::gfx
 
 		font.uploadGlyphTexture();
 
-		std::vector<int32_t> codepoints;
-		int codepointsCount = 0;
-		auto* codepointsPtr = ::LoadCodepoints(text.c_str(), &codepointsCount);
-		codepoints.reserve(codepointsCount);
-		for (int i = 0; i < codepointsCount; ++i)
+		Vec2 cursor = {};
+		float scale = fontSize / font.fontSize();
+		cursor.y += font.ascent() * scale;
+		for (int i = 0; i < text.size();)
 		{
-			codepoints.push_back(codepointsPtr[i]);
-		}
-		::UnloadCodepoints(codepointsPtr);
+			int codepointCount = 0;
+			int32_t codepoint = GetCodepointNext(&text[i], &codepointCount);
+			i += codepointCount;
 
-		DrawTextCodepoints(const_cast<rsc::SharedDynamicFont&>(font), codepoints, {}, fontSize, spacing, tint);
+			if (codepoint == '\n')
+			{
+				cursor.x = 0;
+				cursor.y += (font.fontSize() + font.lineGap()) * scale;
+				continue;
+			}
+			auto glyph = font.getGlyphInfo(codepoint);
+			if (!glyph.glyphInfoOpt) continue;
+			if (glyph.textureInfoOpt)
+			{
+				Rect destRect{ cursor.x + glyph.glyphInfoOpt->offsetX * scale, cursor.y + glyph.glyphInfoOpt->offsetY * scale, glyph.textureInfoOpt->rect.width * scale, glyph.textureInfoOpt->rect.height * scale };
+				DrawTextureRegionToRegion(glyph.textureInfoOpt->texture, glyph.textureInfoOpt->rect, destRect, Vec2{ 0.0f, 0.0f }, 0.0f, tint);
+			}
+			cursor.x += glyph.glyphInfoOpt->advanceX * scale + spacing;
+		}
 
 		rlPopMatrix();
 	}
