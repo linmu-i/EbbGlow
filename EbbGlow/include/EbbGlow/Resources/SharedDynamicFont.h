@@ -56,7 +56,7 @@ namespace ebbglow::resource
 		bool syncGenerateSDFGlyph(int32_t codepoint, float onedgeValue, int sdfPadding, float sdfScale) const noexcept;
 		GlyphGenerateResult asyncGenerateSDFGlyph(int32_t codepoint, float onedgeValue, int sdfPadding, float sdfScale) const noexcept;
 
-		void uploadGlyphTexture() const noexcept;
+		
 
 	public:
 		SharedDynamicFont() noexcept;
@@ -71,6 +71,7 @@ namespace ebbglow::resource
 
 		~SharedDynamicFont() noexcept;
 
+		void uploadGlyphTexture() const noexcept;
 		Glyph getGlyphInfo(int32_t codepoint) const noexcept;
 
 		int fontSize() const noexcept;
