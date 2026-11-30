@@ -508,7 +508,7 @@ namespace ebbglow::resource
 
 		{
 			int lineWidth = std::clamp(block.texturePageWidth - block.textures.back().activeX, 0, block.texturePageWidth);
-			int lineHeight = std::clamp(block.texturePageHeight - block.textures.back().activeY - block.padding, 0, block.bufferHeight);
+			int lineHeight = std::clamp(block.texturePageHeight - block.textures.back().activeY, 0, block.bufferHeight);
 			std::memset(block.uploadBuf.data(), 0, static_cast<size_t>(lineWidth) * lineHeight);
 
 			int activeBufX = 0;
