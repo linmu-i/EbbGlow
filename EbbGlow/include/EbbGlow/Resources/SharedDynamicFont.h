@@ -27,10 +27,7 @@ namespace ebbglow::resource
 	{
 		constexpr static uint8_t Success = 0;
 		constexpr static uint8_t Generating = 1;
-		constexpr static uint8_t InvalidFont = 2;
-		constexpr static uint8_t InvalidCodepoint = 3;
-		constexpr static uint8_t Existed = 4;
-		constexpr static uint8_t UnknownError = 5;
+		constexpr static uint8_t Error = 2;
 		std::shared_ptr<std::atomic<uint8_t>> status;
 
 		uint8_t getStatus() const noexcept

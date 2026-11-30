@@ -279,15 +279,6 @@ namespace ebbglow::resource
 			return false;
 		}
 		auto& block = *reinterpret_cast<DynamicFontBlock*>(data);
-	
-		if (block.generating.find(codepoint) != block.generating.end())
-		{
-			return false;
-		}
-		if (block.glyphs.find(codepoint) != block.glyphs.end())
-		{
-			return true;
-		}
 
 		int advanceX = 0;
 		stbtt_GetCodepointHMetrics(&block.info, codepoint, &advanceX, nullptr);
@@ -326,18 +317,9 @@ namespace ebbglow::resource
 	{
 		if (!data)
 		{
-			return GlyphGenerateResult{ std::make_shared<std::atomic<uint8_t>>(GlyphGenerateResult::UnknownError) };
+			return GlyphGenerateResult{ std::make_shared<std::atomic<uint8_t>>(GlyphGenerateResult::Error) };
 		}
 		auto& block = *reinterpret_cast<DynamicFontBlock*>(data);
-
-		if (block.generating.find(codepoint) != block.generating.end())
-		{
-			return GlyphGenerateResult{ std::make_shared<std::atomic<uint8_t>>(GlyphGenerateResult::Generating) };
-		}
-		if (block.glyphs.find(codepoint) != block.glyphs.end())
-		{
-			return GlyphGenerateResult{ std::make_shared<std::atomic<uint8_t>>(GlyphGenerateResult::Existed) };
-		}
 
 		int advanceX = 0;
 		stbtt_GetCodepointHMetrics(&block.info, codepoint, &advanceX, nullptr);
@@ -361,7 +343,7 @@ namespace ebbglow::resource
 			{
 				if (width > 0 && height > 0)
 				{
-					result.status->store(GlyphGenerateResult::UnknownError);
+					result.status->store(GlyphGenerateResult::Error);
 					return;
 				}
 			}
@@ -387,14 +369,7 @@ namespace ebbglow::resource
 			return false;
 		}
 		auto& block = *reinterpret_cast<DynamicFontBlock*>(data);
-		if (block.generating.find(codepoint) != block.generating.end())
-		{
-			return false;
-		}
-		if (block.glyphs.find(codepoint) != block.glyphs.end())
-		{
-			return true;
-		}
+
 		int advanceX = 0;
 		stbtt_GetCodepointHMetrics(&block.info, codepoint, &advanceX, nullptr);
 		Glyph glyph;
@@ -409,12 +384,12 @@ namespace ebbglow::resource
 		{
 			if (bufferPtr->width > 0 && bufferPtr->height > 0)
 			{
-				result.status->store(GlyphGenerateResult::UnknownError);
+				result.status->store(GlyphGenerateResult::Error);
 				return false;
 			}
 			else
 			{
-				result.status->store(GlyphGenerateResult::UnknownError);
+				result.status->store(GlyphGenerateResult::Error);
 				return false;
 			}
 		}
@@ -428,17 +403,9 @@ namespace ebbglow::resource
 	{
 		if (!data)
 		{
-			return GlyphGenerateResult{ std::make_shared<std::atomic<uint8_t>>(GlyphGenerateResult::UnknownError) };
+			return GlyphGenerateResult{ std::make_shared<std::atomic<uint8_t>>(GlyphGenerateResult::Error) };
 		}
 		auto& block = *reinterpret_cast<DynamicFontBlock*>(data);
-		if (block.generating.find(codepoint) != block.generating.end())
-		{
-			return GlyphGenerateResult{ std::make_shared<std::atomic<uint8_t>>(GlyphGenerateResult::Generating) };
-		}
-		if (block.glyphs.find(codepoint) != block.glyphs.end())
-		{
-			return GlyphGenerateResult{ std::make_shared<std::atomic<uint8_t>>(GlyphGenerateResult::Existed) };
-		}
 		
 		int advanceX = 0;
 		stbtt_GetCodepointHMetrics(&block.info, codepoint, &advanceX, nullptr);
@@ -451,7 +418,7 @@ namespace ebbglow::resource
 		block.generating.insert({ codepoint, { result, bufferPtr } });
 		if (!block.threadPool)
 		{
-			return GlyphGenerateResult{ std::make_shared<std::atomic<uint8_t>>(GlyphGenerateResult::UnknownError) };
+			return GlyphGenerateResult{ std::make_shared<std::atomic<uint8_t>>(GlyphGenerateResult::Error) };
 		}
 		auto task = [*this, codepoint, onedgeValue, sdfPadding, sdfScale, result, bufferPtr]()
 		{
@@ -461,12 +428,12 @@ namespace ebbglow::resource
 			 {
 				 if (bufferPtr->width > 0 && bufferPtr->height > 0)
 				 {
-					 result.status->store(GlyphGenerateResult::UnknownError);
+					 result.status->store(GlyphGenerateResult::Error);
 					 return;
 				 }
 				 else
 				 {
-					 result.status->store(GlyphGenerateResult::UnknownError);
+					 result.status->store(GlyphGenerateResult::Error);
 					 return;
 				 }
 			 }
@@ -522,13 +489,7 @@ namespace ebbglow::resource
 					succeeds.emplace_back(codepoint, bufferPtr);
 					break;
 
-				case GlyphGenerateResult::Existed:
-					toErase.push_back(codepoint);
-					break;
-
-				case GlyphGenerateResult::InvalidCodepoint:
-				case GlyphGenerateResult::InvalidFont:
-				case GlyphGenerateResult::UnknownError:
+				case GlyphGenerateResult::Error:
 				default:
 					fail.push_back(codepoint);
 					toErase.push_back(codepoint);
@@ -710,11 +671,8 @@ namespace ebbglow::resource
 				{
 				case GlyphGenerateResult::Success:	
 				case GlyphGenerateResult::Generating:
-				case GlyphGenerateResult::Existed:
 					return block.glyphs[codepoint];
-				case GlyphGenerateResult::InvalidCodepoint:
-				case GlyphGenerateResult::InvalidFont:
-				case GlyphGenerateResult::UnknownError:
+				case GlyphGenerateResult::Error:
 					return {};
 				}
 			}
@@ -736,11 +694,8 @@ namespace ebbglow::resource
 				{
 				case GlyphGenerateResult::Success:
 				case GlyphGenerateResult::Generating:
-				case GlyphGenerateResult::Existed:
 					return block.glyphs[codepoint];
-				case GlyphGenerateResult::InvalidCodepoint:
-				case GlyphGenerateResult::InvalidFont:
-				case GlyphGenerateResult::UnknownError:
+				case GlyphGenerateResult::Error:
 					return {};
 				}
 			}
