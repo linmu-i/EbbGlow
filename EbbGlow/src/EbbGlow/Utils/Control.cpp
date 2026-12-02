@@ -60,7 +60,7 @@ namespace ebbglow
 		return nullptr;
 	}
 
-	static bool u8SaveFileData(const char* u8FileName, void* data, int dataSize)
+	static bool u8SaveFileData(const char* u8FileName, const void* data, int dataSize)
 	{
 		if (u8FileName == nullptr || data == nullptr || dataSize <= 0) return false;
 		std::filesystem::path filePath(reinterpret_cast<const char8_t*>(u8FileName));

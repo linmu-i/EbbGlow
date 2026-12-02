@@ -32,7 +32,7 @@ namespace ebbglow::resource
 
 		uint8_t getStatus() const noexcept
 		{
-			return status ? status->load() : UnknownError;
+			return status ? status->load() : Error;
 		}
 	};
 

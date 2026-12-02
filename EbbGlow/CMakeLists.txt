@@ -1,4 +1,4 @@
-cmake_minimum_required (VERSION 3.12)
+cmake_minimum_required (VERSION 3.18)
 
 add_compile_options("/utf-8")
 
@@ -9,12 +9,8 @@ target_compile_features(EbbGlow PRIVATE cxx_std_20)
 
 target_include_directories(EbbGlow PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
 
-set(RAYLIB_INCLUDE_DIR "$ENV{RAYLIB_DIR}/include")
-set(RAYLIB_LIB_DIR "$ENV{RAYLIB_DIR}/lib")
-
-target_include_directories(EbbGlow PUBLIC "${RAYLIB_INCLUDE_DIR}")
-target_link_directories(EbbGlow PUBLIC "${RAYLIB_LIB_DIR}")
-target_link_libraries(EbbGlow PUBLIC raylib)
+find_package(raylib REQUIRED)
+target_link_libraries(EbbGlow PRIVATE raylib)
 
 if (WIN32)
 	target_link_libraries(EbbGlow PUBLIC "winmm.lib")
@@ -103,7 +99,7 @@ target_sources(EbbGlow PRIVATE
 	${UI_YUI_SOURCES}
 	${COMPONENTS_SOURCES}
 	#${VISUALNOVEL_SOURCES}
- )
+)
 
 target_include_directories(EbbGlow PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_include_directories(EbbGlow PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/third_party/include")
