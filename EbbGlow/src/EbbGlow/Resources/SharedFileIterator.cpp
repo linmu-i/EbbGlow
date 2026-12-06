@@ -109,7 +109,7 @@ namespace ebbglow::resource
 
 	bool SharedFile::Iterator::eof() const noexcept
 	{
-		if (offset >= fileSize || offset < 0)
+		if (offset < 0 || static_cast<size_t>(offset) >= fileSize)
 		{
 			return true;
 		}

@@ -31,7 +31,7 @@ namespace ebbglow::input
 	static InputPoint mousePoint0 = {};
 	static InputPoint mousePoint1 = {};
 
-	HWND hwnd = nullptr;
+	HWND g_hwnd = nullptr;
 	WNDPROC originalWndProc = nullptr;
 
 	static bool active = false;
@@ -78,7 +78,7 @@ namespace ebbglow::input
 		InputPoint point = {};
 		point.id = pointerInfo.pointerId;
 		POINT pt = pointerInfo.ptPixelLocation;
-		ScreenToClient(hwnd, &pt);
+		ScreenToClient(g_hwnd, &pt);
 		point.position = { static_cast<float>(pt.x), static_cast<float>(pt.y) };
 		switch (pointerInfo.pointerType)
 		{
@@ -94,7 +94,7 @@ namespace ebbglow::input
 			POINTER_PEN_INFO penInfo = {};
 			if (!GetPointerPenInfoPtr()(pointerInfo.pointerId, &penInfo)) return {};
 			point.type = PointType::Pen;
-			point.pressure = penInfo.pressure;
+			point.pressure = static_cast<uint16_t>(penInfo.pressure);
 			break;
 		}
 		return point;
@@ -205,6 +205,7 @@ namespace ebbglow::input
 				}
 			}
 			CloseTouchInputHandle((HTOUCHINPUT)lParam);
+			break;
 		}
 		default:
 			break;
@@ -215,12 +216,12 @@ namespace ebbglow::input
 
 	bool InitInput()
 	{
-		hwnd = (HWND)GetWindowHandle();
-		if (!hwnd)
+		g_hwnd = (HWND)GetWindowHandle();
+		if (!g_hwnd)
 		{
 			return false;
 		}
-		RegisterTouchWindow(hwnd, 0);
+		RegisterTouchWindow(g_hwnd, 0);
 
 		mousePoint0.id = mouseId;
 		mousePoint1.id = mouseId;
@@ -228,7 +229,7 @@ namespace ebbglow::input
 		points0.push_back(mousePoint0);
 		points1.push_back(mousePoint0);
 
-		originalWndProc = reinterpret_cast<WNDPROC>(SetWindowLongPtr(hwnd, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(InputWndProc)));
+		originalWndProc = reinterpret_cast<WNDPROC>(SetWindowLongPtr(g_hwnd, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(InputWndProc)));
 		return true;
 	}
 

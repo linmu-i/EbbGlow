@@ -29,7 +29,7 @@ namespace ebbglow::resource
 		{
 			return;
 		}
-		data = new(std::nothrow) ImageBlock(1, ::LoadImageFromMemory(reinterpret_cast<const char*>(file.fileExtension().u8string().c_str()), file.get(), file.size()));
+		data = new(std::nothrow) ImageBlock(1, ::LoadImageFromMemory(reinterpret_cast<const char*>(file.fileExtension().u8string().c_str()), file.get(), static_cast<int>(file.size())));
 		if (data == nullptr)
 		{
 			return;

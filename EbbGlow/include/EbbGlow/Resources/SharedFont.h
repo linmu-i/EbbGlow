@@ -19,8 +19,8 @@ namespace ebbglow::resource
 
 	public:
 		SharedFont() noexcept;
-		SharedFont(const std::filesystem::path&, float fontSize, std::vector<int32_t> codepoints = {}) noexcept;//码点数组值传递，需要进行去重修正以及其他处理
-		SharedFont(const SharedFile& fileData, float fontSize, std::vector<int32_t> codepoints = {}) noexcept;//码点数组值传递，需要进行去重修正以及其他处理
+		SharedFont(const std::filesystem::path&, int fontSize, std::vector<int32_t> codepoints = {}) noexcept;//码点数组值传递，需要进行去重修正以及其他处理
+		SharedFont(const SharedFile& fileData, int fontSize, std::vector<int32_t> codepoints = {}) noexcept;//码点数组值传递，需要进行去重修正以及其他处理
 		SharedFont(const SharedFont& other) noexcept;
 		SharedFont(SharedFont&& other) noexcept;
 		~SharedFont() noexcept;

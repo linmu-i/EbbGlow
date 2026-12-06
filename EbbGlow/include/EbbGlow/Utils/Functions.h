@@ -9,8 +9,8 @@ namespace ebbglow::utils
 {
 	Vec2 MeasureTextSize(const rsc::SharedFont& font, const std::string& text, float textSize, float spacing) noexcept;
 	Vec2 MeasureTextSize(const rsc::SharedDynamicFont& font, const std::string& text, float textSize, float spacing) noexcept;
-	rsc::SharedFont DynamicLoadFont(const rsc::SharedFile& fontData, const std::string& text, float fontSize, rsc::FontType type = rsc::FontType::Default) noexcept;
-	rsc::SharedFont DynamicLoadFont(const rsc::SharedFile& fontData, const std::vector<int>& codepoints, float fontSize, rsc::FontType type = rsc::FontType::Default) noexcept;
+	rsc::SharedFont DynamicLoadFont(const rsc::SharedFile& fontData, const std::string& text, int fontSize, rsc::FontType type = rsc::FontType::Default) noexcept;
+	rsc::SharedFont DynamicLoadFont(const rsc::SharedFile& fontData, const std::vector<int>& codepoints, int fontSize, rsc::FontType type = rsc::FontType::Default) noexcept;
 	std::vector<std::vector<int>> TextLineCalculateWithWordWrap(const std::string& text, float fontSize, float spacing, const rsc::SharedFont& font, float maxLength) noexcept;
 
 	float GetFrameTime() noexcept;

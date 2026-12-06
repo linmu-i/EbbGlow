@@ -92,8 +92,10 @@ int main()
 	using namespace ebbglow;
 	ebbglow::Init(1280, 720, "");
 	ebbglow::SetTargetFPS(120);
+	ebbglow::utils::ThreadPool threadPool{ 16 };
 
 	ebbglow::rsc::SharedFile fontData{ FONT_PATH };
+	ebbglow::rsc::SharedDynamicFont dyFont{ fontData, 80, ebbglow::rsc::FontType::SDF, &threadPool, 2048, 2048, 2, 16, 128, 128.0f / 16};
 
 	core::World2D world{};
 
@@ -101,7 +103,7 @@ int main()
 
 	Color btColor = 0xff9999ff;
 
-	auto idList = ui::yui::layout::UICreator{ .world = &world } >> [&fontData, btColor]
+	auto idList = ui::yui::layout::UICreator{ .world = &world } >> [&dyFont, btColor]
 	{
 		using namespace ebbglow::ui::yui::layout;
 		Column{} >> [&]
@@ -112,7 +114,7 @@ int main()
 			{
 				.widthMode = SizeMode::Auto,
 				.heightMode = SizeMode::Auto,
-				.font = ebbglow::utils::DynamicLoadFont(fontData, "测试", 48),
+				.font = dyFont,
 				.textSize = 48.0f,
 				.text = "测试"
 			}();
@@ -126,7 +128,7 @@ int main()
 				.heightMode = SizeMode::Pixels,
 				.heightValue = 100.0f,
 				.color = btColor,
-				.font = ebbglow::utils::DynamicLoadFont(fontData, "测试", 48),
+				.font = dyFont,
 				.fontSize = 48.0f,
 				.text = "测试"
 			}();
@@ -138,7 +140,7 @@ int main()
 				.heightMode = SizeMode::Pixels,
 				.heightValue = 100.0f,
 				.color = btColor,
-				.font = ebbglow::utils::DynamicLoadFont(fontData, "测试", 48),
+				.font = dyFont,
 				.fontSize = 48.0f,
 				.text = "测试",
 				.onClick = [](core::World2D& world, core::entity id)
@@ -160,7 +162,7 @@ int main()
 				.midColor = 0xFF9999FF,
 				.lightColor = 0xFFFFFFFF,
 				.theme = ui::yui::InvertButtonTheme::Dark,
-				.font = ebbglow::utils::DynamicLoadFont(fontData, "测试", 48),
+				.font = dyFont,
 				.fontSize = 48.0f,
 				.text = "测试",
 				.roundness = 0.1f
@@ -183,13 +185,17 @@ int main()
 		};
 	};
 		
-
+	ebbglow::rsc::SharedShader shader = ebbglow::gfx::GetDefaultSDFShader();
 	while (!ebbglow::WindowShouldClose())
 	{
 		world.update();
 		ebbglow::BeginDrawing();
 		ebbglow::gfx::ClearBackground(ebbglow::colors::Black);
 		world.draw();
+
+		ebbglow::BeginShaderMode(shader);
+		ebbglow::gfx::DrawText(dyFont, "FPS: " + std::to_string(static_cast<int>(1 / ebbglow::GetFrameTime())) + "测试文本\n然后是一大堆意义不明的测试文本组成的超级压力测试，\n让我们看看这个动态字体在一次性加载这一大堆CJK时会怎么样。\n会很耗时吗？会阻塞主线程吗？", {320.0f, 360.0f}, 80, 3);
+		ebbglow::EndShaderMode();
 		ebbglow::EndDrawing();
 	}
 }

@@ -251,7 +251,6 @@ namespace ebbglow::ui::yui::layout
 	void Spacer::operator()()
 	{
 		auto& context = GetContextStack();
-		auto& world = context.getWorld();
 		auto id = context.getNextId(true);
 		auto parentId = context.getCurrentParent();
 		UILayout layout
@@ -267,7 +266,7 @@ namespace ebbglow::ui::yui::layout
 		if (widthMode == SizeMode::Pixels) size.x = widthValue;
 		if (heightMode == SizeMode::Pixels) size.y = heightValue;
 
-		context.addChild(id, size, layout, [](ChildData& selfData) {});
+		context.addChild(id, size, layout, [](ChildData&) {});
 	}
 
 	void Box::operator()(std::function<void()> func)

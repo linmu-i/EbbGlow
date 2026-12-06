@@ -52,7 +52,7 @@ namespace ebbglow::resource
 		{
 			return;
 		}
-		data = new(std::nothrow) MusicBlock(1, ::LoadMusicStreamFromMemory(fileData.fileExtension().string().c_str(), fileData.get(), fileData.size()), fileData);
+		data = new(std::nothrow) MusicBlock(1, ::LoadMusicStreamFromMemory(fileData.fileExtension().string().c_str(), fileData.get(), static_cast<int>(fileData.size())), fileData);
 		if (data == nullptr)
 		{
 			return;

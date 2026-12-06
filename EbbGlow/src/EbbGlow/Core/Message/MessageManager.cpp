@@ -38,7 +38,7 @@ namespace
 	{
 		msgList.forEach
 		(
-			[msg](ebbglow::core::entity id, std::vector<ebbglow::core::MessageBase*>& list)
+			[msg](ebbglow::core::entity, std::vector<ebbglow::core::MessageBase*>& list)
 			{
 				list.push_back(msg);
 			}
@@ -151,7 +151,7 @@ namespace ebbglow::core
 		std::lock_guard lock(mutex);
 		messageList.forEach
 		(
-			[](entity id, std::vector<MessageBase*>& list) {list.clear(); }
+			[](entity, std::vector<MessageBase*>& list) {list.clear(); }
 		);
 		unicastActive().clear();
 		multicastActive().clear();

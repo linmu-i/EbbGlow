@@ -135,7 +135,7 @@ namespace ebbglow::core
 			createUnit(id, std::forward<Args>(args)...);
 			return *this;
 		}
-		inline void createUnit(entity id) noexcept {}
+		inline void createUnit(entity) noexcept {}
 		void deleteUnit(entity id)
 		{
 			waitDelete.push_back(id);

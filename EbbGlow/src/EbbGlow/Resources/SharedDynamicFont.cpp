@@ -164,7 +164,7 @@ namespace
 
 	void ImgCpy(uint8_t* dst, const uint8_t* src, int64_t x, int64_t y, int64_t dstWidth, int64_t width, int64_t height) noexcept
 	{
-		for (uint64_t row = 0; row < height; ++row)
+		for (int64_t row = 0; row < height; ++row)
 		{
 			std::memcpy(dst + (y + row) * dstWidth + x, src + row * width, width);
 		}
@@ -362,7 +362,7 @@ namespace ebbglow::resource
 		return result;
 	}
 
-	bool SharedDynamicFont::syncGenerateSDFGlyph(int32_t codepoint, float onedgeValue, int sdfPadding, float sdfScale) const noexcept
+	bool SharedDynamicFont::syncGenerateSDFGlyph(int32_t codepoint, uint8_t onedgeValue, int sdfPadding, float sdfScale) const noexcept
 	{
 		if (!data)
 		{
@@ -399,7 +399,7 @@ namespace ebbglow::resource
 		return true;
 	}
 
-	GlyphGenerateResult SharedDynamicFont::asyncGenerateSDFGlyph(int32_t codepoint, float onedgeValue, int sdfPadding, float sdfScale) const noexcept
+	GlyphGenerateResult SharedDynamicFont::asyncGenerateSDFGlyph(int32_t codepoint, uint8_t onedgeValue, int sdfPadding, float sdfScale) const noexcept
 	{
 		if (!data)
 		{
@@ -673,6 +673,7 @@ namespace ebbglow::resource
 				case GlyphGenerateResult::Generating:
 					return block.glyphs[codepoint];
 				case GlyphGenerateResult::Error:
+				default:
 					return {};
 				}
 			}
@@ -696,6 +697,7 @@ namespace ebbglow::resource
 				case GlyphGenerateResult::Generating:
 					return block.glyphs[codepoint];
 				case GlyphGenerateResult::Error:
+				default:
 					return {};
 				}
 			}

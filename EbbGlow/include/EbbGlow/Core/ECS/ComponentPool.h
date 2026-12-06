@@ -41,7 +41,7 @@ namespace ebbglow::core
 			{
 				entityToIndex.resize(static_cast<size_t>(id.index()) + 20, InvalidIndex);
 			}
-			entityToIndex[id.index()] = dataVector.size() - 1;
+			entityToIndex[static_cast<size_t>(id.index())] = static_cast<EntityIndexT>(dataVector.size() - 1);
 			return *this;
 		}
 		ComponentPool& add(const entity id, T&& dat)
@@ -57,7 +57,7 @@ namespace ebbglow::core
 			{
 				entityToIndex.resize(static_cast<size_t>(id.index()) + 20, InvalidIndex);
 			}
-			entityToIndex[id.index()] = dataVector.size() - 1;
+			entityToIndex[static_cast<size_t>(id.index())] = static_cast<EntityIndexT>(dataVector.size() - 1);
 			return *this;
 		}
 		ComponentPool& remove(const entity id) override
@@ -77,7 +77,7 @@ namespace ebbglow::core
 
 				if (idx != dataVector.size() - 1)
 				{
-					entityToIndex[indexToEntity[lastIdx].index()] = idx;
+					entityToIndex[static_cast<size_t>(indexToEntity[lastIdx].index())] = static_cast<EntityIndexT>(idx);
 					dataVector[idx] = std::move(dataVector[lastIdx]);
 					indexToEntity[idx] = indexToEntity[lastIdx];
 				}

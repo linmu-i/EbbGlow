@@ -10,7 +10,7 @@ namespace ebbglow::resource
 {
 	SharedFont::SharedFont() noexcept : data(nullptr) {}
 
-	SharedFont::SharedFont(const std::filesystem::path& path, float fontSize, std::vector<int32_t> codepoints) noexcept
+	SharedFont::SharedFont(const std::filesystem::path& path, int fontSize, std::vector<int32_t> codepoints) noexcept
 	{
 		if (codepoints.empty())
 		{
@@ -24,7 +24,7 @@ namespace ebbglow::resource
 		codepoints.push_back('1');
 		codepoints.push_back('1');
 		codepoints.push_back('1');
-		data = new(std::nothrow) FontBlock(1, LoadFontEx(reinterpret_cast<const char*>(path.u8string().c_str()), fontSize, codepoints.data(), codepoints.size()));
+		data = new(std::nothrow) FontBlock(1, LoadFontEx(reinterpret_cast<const char*>(path.u8string().c_str()), fontSize, codepoints.data(), static_cast<int>(codepoints.size())));
 		if (!data) return;
 		if (!::IsFontValid(static_cast<FontBlock*>(data)->font))
 		{
@@ -33,7 +33,7 @@ namespace ebbglow::resource
 		}
 	}
 
-	SharedFont::SharedFont(const SharedFile& fileData, float fontSize, std::vector<int32_t> codepoints) noexcept : data(nullptr)
+	SharedFont::SharedFont(const SharedFile& fileData, int fontSize, std::vector<int32_t> codepoints) noexcept : data(nullptr)
 	{
 		if (!fileData.valid()) return;
 		if (codepoints.empty())
@@ -48,7 +48,7 @@ namespace ebbglow::resource
 		codepoints.push_back('1');
 		codepoints.push_back('1');
 		codepoints.push_back('1');
-		data = new(std::nothrow) FontBlock(1, LoadFontFromMemory(fileData.fileExtension().string().c_str(), fileData.get(), fileData.size(), fontSize, codepoints.data(), codepoints.size()));
+		data = new(std::nothrow) FontBlock(1, LoadFontFromMemory(fileData.fileExtension().string().c_str(), fileData.get(), static_cast<int>(fileData.size()), fontSize, codepoints.data(), static_cast<int>(codepoints.size())));
 		if (!data) return;
 		if (!::IsFontValid(static_cast<FontBlock*>(data)->font))
 		{

@@ -50,8 +50,8 @@ namespace ebbglow::resource
 		bool syncGenerateBitmapGlyph(int32_t codepoint) const noexcept;
 		GlyphGenerateResult asyncGenerateBitmapGlyph(int32_t codepoint) const noexcept;
 
-		bool syncGenerateSDFGlyph(int32_t codepoint, float onedgeValue, int sdfPadding, float sdfScale) const noexcept;
-		GlyphGenerateResult asyncGenerateSDFGlyph(int32_t codepoint, float onedgeValue, int sdfPadding, float sdfScale) const noexcept;
+		bool syncGenerateSDFGlyph(int32_t codepoint, uint8_t onedgeValue, int sdfPadding, float sdfScale) const noexcept;
+		GlyphGenerateResult asyncGenerateSDFGlyph(int32_t codepoint, uint8_t onedgeValue, int sdfPadding, float sdfScale) const noexcept;
 
 		
 

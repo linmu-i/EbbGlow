@@ -11,9 +11,9 @@
 
 namespace ebbglow::utils
 {
-	Vec2 MeasureTextSize(rsc::SharedFont font, const std::string& text, float textSize, float spacing) noexcept
+	Vec2 MeasureTextSize(const rsc::SharedFont& font, const std::string& text, float textSize, float spacing) noexcept
 	{
-		Vector2 result = MeasureTextEx(*(static_cast<Font*>(font.get())), text.c_str(), textSize, spacing);
+		Vector2 result = MeasureTextEx(*(static_cast<const Font*>(font.get())), text.c_str(), textSize, spacing);
 		return { result.x, result.y };
 	}
 
@@ -56,7 +56,7 @@ namespace ebbglow::utils
 		return { result.x, result.y };
 	}
 
-	rsc::SharedFont DynamicLoadFont(const rsc::SharedFile& fontData, const std::vector<int>& codepoints, float fontSize, rsc::FontType type) noexcept
+	rsc::SharedFont DynamicLoadFont(const rsc::SharedFile& fontData, const std::vector<int>& codepoints, int fontSize, rsc::FontType type) noexcept
 	{
 		if (!fontData.valid()) return rsc::SharedFont();
 		std::string fileNameTmp = fontData.fileName().string();
@@ -84,7 +84,7 @@ namespace ebbglow::utils
 		rsc::ResourceCreator creator;
 		if (type == rsc::FontType::Default)
 		{
-			Font font = LoadFontFromMemory(p, fontData.get(), fontData.size(), static_cast<int>(fontSize), uniqueCodePoints.data(), uniqueCodePoints.size());
+			Font font = LoadFontFromMemory(p, fontData.get(), static_cast<int>(fontData.size()), static_cast<int>(fontSize), uniqueCodePoints.data(), static_cast<int>(uniqueCodePoints.size()));
 			SetTextureFilter(font.texture, TEXTURE_FILTER_BILINEAR);
 			rsc::SharedFont result = creator.CreateFont(font);
 			return result;
@@ -97,9 +97,9 @@ namespace ebbglow::utils
 			}
 			Font sdfFont = {};
 			sdfFont.baseSize = fontSize;
-			sdfFont.glyphs = LoadFontData(fontData.get(), fontData.size(), fontSize, uniqueCodePoints.data(), uniqueCodePoints.size(), FONT_SDF, &sdfFont.glyphCount);
+			sdfFont.glyphs = LoadFontData(fontData.get(), static_cast<int>(fontData.size()), fontSize, uniqueCodePoints.data(), static_cast<int>(uniqueCodePoints.size()), FONT_SDF, &sdfFont.glyphCount);
 			//sdfFont.glyphCount = uniqueCodePoints.size();
-			Image atlas = GenImageFontAtlas(sdfFont.glyphs, &sdfFont.recs, uniqueCodePoints.size(), fontSize, 2, 1);
+			Image atlas = GenImageFontAtlas(sdfFont.glyphs, &sdfFont.recs, static_cast<int>(uniqueCodePoints.size()), fontSize, 2, 1);
 			sdfFont.texture = LoadTextureFromImage(atlas);
 			sdfFont.glyphPadding = 2;
 			UnloadImage(atlas);
@@ -108,7 +108,7 @@ namespace ebbglow::utils
 		}
 		return rsc::SharedFont();
 	}
-	rsc::SharedFont DynamicLoadFont(const rsc::SharedFile& fontData, const std::string& text, float fontSize, rsc::FontType type) noexcept
+	rsc::SharedFont DynamicLoadFont(const rsc::SharedFile& fontData, const std::string& text, int fontSize, rsc::FontType type) noexcept
 	{
 		std::vector<int> codepoints = ToCodepoints(text);
 		return DynamicLoadFont(fontData, codepoints, fontSize, type);
@@ -448,7 +448,7 @@ std::vector<std::vector<int>> TextLineCalculateWithWordWrap(
 
 	std::string ToUTF8Text(const std::vector<int32_t>& codepoints) noexcept
 	{
-		char* u8 = LoadUTF8(codepoints.data(), codepoints.size());
+		char* u8 = LoadUTF8(codepoints.data(), static_cast<int>(codepoints.size()));
 		std::string result(u8);
 		UnloadUTF8(u8);
 		return result;
