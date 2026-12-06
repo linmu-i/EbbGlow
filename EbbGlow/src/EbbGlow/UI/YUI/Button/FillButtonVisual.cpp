@@ -50,7 +50,6 @@ namespace ebbglow::ui::yui
 		visual->active()->forEach([this](core::entity id, FillButtonVisual& act)
 			{
 				auto& ina = *visual->inactive()->get(id);
-				ina = act;
 				if (!IsVisible(control->active(), id)) return;
 
 				

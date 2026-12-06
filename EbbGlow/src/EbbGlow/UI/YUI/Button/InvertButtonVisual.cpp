@@ -90,9 +90,8 @@ namespace ebbglow::ui::yui
 	{
 		visual->active()->forEach([this](core::entity id, InvertButtonVisual& act)
 			{
-				// 遵循双缓冲约定：读取活动池，同步写入非活动池
+				// 读取活动池；写池只改自己负责的字段（整块同步由 World2D::update 的 sync() 完成）
 				auto& ina = *visual->inactive()->get(id);
-				ina = act;
 
 				if (!IsVisible(control->active(), id)) return;
 

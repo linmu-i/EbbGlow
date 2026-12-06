@@ -93,10 +93,6 @@ namespace ebbglow::ui::yui
 	{
 		visual->active()->forEach([this](core::entity id, ImageButtonVisual& act)
 			{
-				// 遵循双缓冲约定：读取活动池，同步写入非活动池
-				auto& ina = *visual->inactive()->get(id);
-				ina = act;
-
 				if (!IsVisible(control->active(), id)) return;
 
 				auto logicPtr = button->active()->get(id);

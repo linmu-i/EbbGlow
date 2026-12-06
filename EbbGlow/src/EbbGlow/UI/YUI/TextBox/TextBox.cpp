@@ -29,9 +29,6 @@ namespace ebbglow::ui::yui
 	{
 		textBox->active()->forEach([this](core::entity id, TextBox& act)
 			{
-				auto& ina = *textBox->inactive()->get(id);
-				ina = act;
-
 				if (!IsVisible(control->active(), id)) return;
 				Transform finalTrans = GetFinalTransform(GetTransforms(trans->active(), id));
 				auto viewPortOpt = GetFinalViewPort(viewPort->active(), trans->active(), id);
