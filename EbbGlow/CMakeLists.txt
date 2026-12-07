@@ -32,6 +32,7 @@ set(UTILS_SOURCES
 	"src/EbbGlow/Utils/Input_Raylib_Win32.cpp"
 	"src/EbbGlow/Utils/ThreadPool.cpp"
 	"src/EbbGlow/Utils/stb_truetype_implement.cpp"
+	"src/EbbGlow/Utils/Arena.cpp"
 )
 
 set(RESOURCES_SOURCES
