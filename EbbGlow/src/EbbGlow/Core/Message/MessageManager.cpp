@@ -50,7 +50,6 @@ namespace ebbglow::core
 {
 	MessageManager& MessageManager::addUnicastMessage(std::unique_ptr<MessageBase>&& msg, entity targetId)
 	{
-		std::lock_guard lock(mutex);
 		auto& l = unicastInactive();
 		l.push_back(std::move(msg));
 		unicastTargetListInactive().push_back(targetId);
@@ -59,7 +58,6 @@ namespace ebbglow::core
 
 	MessageManager& MessageManager::addMulticastMessage(std::unique_ptr<MessageBase>&& msg, const std::vector<entity>& targetIds)
 	{
-		std::lock_guard lock(mutex);
 		auto& l = multicastInactive();
 		l.push_back(std::move(msg));
 		multicastTargetListInactive().push_back(targetIds);
@@ -68,7 +66,6 @@ namespace ebbglow::core
 
 	MessageManager& MessageManager::addBroadcastMessage(std::unique_ptr<MessageBase>&& msg)
 	{
-		std::lock_guard lock(mutex);
 		auto& l = broadcastInactive();
 		l.push_back(std::move(msg));
 		return *this;
@@ -76,7 +73,6 @@ namespace ebbglow::core
 
 	std::vector<MessageBase*>* MessageManager::getMessageList(entity id)
 	{
-		std::lock_guard lock(mutex);
 		return messageList.get(id);
 	}
 
@@ -92,7 +88,6 @@ namespace ebbglow::core
 
 	void MessageManager::sendAll()//发送所有消息到目标消息列表
 	{
-		std::lock_guard lock(mutex);
 		for (size_t i = 0; i < unicastActive().size(); ++i)
 		{
 			MessageUnicast(unicastActive()[i].get(), unicastTargetListActive()[i], messageList);
@@ -107,48 +102,8 @@ namespace ebbglow::core
 		}
 	}
 
-	void MessageManager::sendAll(utils::ThreadPool& tp)//发送所有消息到目标消息列表
-	{
-		std::lock_guard lock(mutex);
-
-		auto r1 = tp.enqueue
-		(
-			[this]()
-			{
-				for (size_t i = 0; i < unicastActive().size(); ++i)
-				{
-					MessageUnicast(unicastActive()[i].get(), unicastTargetListActive()[i], messageList);
-				}
-			}
-		);
-		auto r2 = tp.enqueue
-		(
-			[this]()
-			{
-				for (size_t i = 0; i < multicastActive().size(); ++i)
-				{
-					MessageMulticast(multicastActive()[i].get(), multicastTargetListActive()[i], messageList);
-				}
-			}
-		);
-		auto r3 = tp.enqueue
-		(
-			[this]()
-			{
-				for (size_t i = 0; i < broadcastActive().size(); ++i)
-				{
-					MessageBroadcast(broadcastActive()[i].get(), messageList);
-				}
-			}
-		);
-		r1.wait();
-		r2.wait();
-		r3.wait();
-	}
-
 	void MessageManager::swap()//清除活跃消息及已发送消息队列，并切换活跃区
 	{
-		std::lock_guard lock(mutex);
 		messageList.forEach
 		(
 			[](entity, std::vector<MessageBase*>& list) {list.clear(); }

@@ -13,7 +13,6 @@ namespace ebbglow::ui::yui
 	}
 	void ClickDispatchSystem::addRequest(ClickRequest request)
 	{
-		std::lock_guard<std::mutex> lock(*mtx);
 		requests.push_back(request);
 	}
 	void AddClickRequest(core::World2D& world, ClickRequest request)

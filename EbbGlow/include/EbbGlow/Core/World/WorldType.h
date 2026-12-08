@@ -1,7 +1,5 @@
 #pragma once
 
-#include <array>
-
 #include <EbbGlow/Core/ECS.h>
 #include <EbbGlow/Core/Message.h>
 
@@ -25,23 +23,19 @@ namespace ebbglow::core
 	private:
 		std::vector<std::unique_ptr<DrawBase>> storageArr;
 		std::vector<LayerItem> drawArr;
-		std::unique_ptr<std::mutex> mtx;
 
 	public:
-		Layer() : mtx(std::make_unique<std::mutex>()) {}
+		Layer() = default;
 		Layer& add(std::unique_ptr<DrawBase>&& package, DrawPriorityT priority)
 		{
-			std::lock_guard<std::mutex> lock(*mtx);
 			storageArr.push_back(std::move(package));
 			drawArr.push_back({storageArr.back().get(), priority});
 			return *this;
 		}
 		Layer& addRef(DrawBase* package, DrawPriorityT priority)
 		{
-			std::lock_guard<std::mutex> lock(*mtx);
 			drawArr.push_back({package,	priority});
 			return *this;
-			
 		}
 		void draw()
 		{
@@ -62,34 +56,6 @@ namespace ebbglow::core
 			std::sort(drawArr.begin(), drawArr.end(), [](const LayerItem& a, const LayerItem& b) { return a.priority < b.priority; });
 		}
 	};
-
-	/*
-	class Layers
-	{
-	private:
-		std::vector<Layer> layers;
-
-	public:
-		Layers() : layers(16) {}
-		Layers(size_t layerCount) : layers(layerCount) {}
-		Layer& operator[](size_t idx) { return layers[idx]; }
-		const Layer& operator[](size_t idx) const { return layers[idx]; }
-
-		auto begin() noexcept { return layers.begin(); }
-		auto end() noexcept { return layers.end(); }
-
-
-		size_t size() const noexcept { return layers.size(); }
-
-		void clear() noexcept
-		{
-			for (auto& layer : layers)
-			{
-				layer.clear();
-			}
-		}
-	};
-	*/
 
 	class AddBufferBase
 	{

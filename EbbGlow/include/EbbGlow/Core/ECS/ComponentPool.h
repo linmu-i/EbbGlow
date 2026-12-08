@@ -1,6 +1,5 @@
 #pragma once
 
-#include <mutex>
 #include <vector>
 
 #include <EbbGlow/Core/ECS/ECSType.h>
@@ -23,7 +22,6 @@ namespace ebbglow::core
 		std::vector<T> dataVector;
 		std::vector<entity> indexToEntity;
 		std::vector<EntityIndexT> entityToIndex;
-		mutable std::mutex mtx;
 
 	public:
 		ComponentPool() = default;
@@ -44,6 +42,7 @@ namespace ebbglow::core
 			entityToIndex[static_cast<size_t>(id.index())] = static_cast<EntityIndexT>(dataVector.size() - 1);
 			return *this;
 		}
+
 		ComponentPool& add(const entity id, T&& dat)
 		{
 			if (id.index() < entityToIndex.size() && entityToIndex[id.index()] != InvalidIndex)
@@ -60,6 +59,7 @@ namespace ebbglow::core
 			entityToIndex[static_cast<size_t>(id.index())] = static_cast<EntityIndexT>(dataVector.size() - 1);
 			return *this;
 		}
+
 		ComponentPool& remove(const entity id) override
 		{
 			if (id.index() >= entityToIndex.size())
@@ -99,6 +99,7 @@ namespace ebbglow::core
 				func(indexToEntity[i], dataVector[i], args...);
 			}
 		}
+
 		template<typename Func, typename ...Args>
 		void forEachConst(Func&& func, Args&& ...args) const
 		{
@@ -130,6 +131,7 @@ namespace ebbglow::core
 				f.get();
 			}
 		}
+
 		template<typename Func, typename ...Args>
 		void forEachConst(utils::ThreadPool& tp, Func&& func, Args&& ...args) const
 		{
@@ -168,6 +170,7 @@ namespace ebbglow::core
 				return &dataVector[entityToIndex[id.index()]];
 			}
 		}
+
 		const T* get(const entity id) const
 		{
 			if (id.index() >= entityToIndex.size())
@@ -183,30 +186,30 @@ namespace ebbglow::core
 				return &dataVector[entityToIndex[id.index()]];
 			}
 		}
+
 		size_t size() const
 		{
 			return (dataVector.size());
 		}
+
 		bool empty() const
 		{
 			return dataVector.empty();
 		}
-		//必须接收锁以维持
-		std::unique_lock<std::mutex> getLock()
-		{
-			return std::unique_lock<std::mutex>(mtx);
-		}
+
 		void reserve(size_t size)
 		{
 			dataVector.reserve(size);
 			indexToEntity.reserve(size);
 		}
+
 		void clear()
 		{
 			dataVector.clear();
 			indexToEntity.clear();
 			entityToIndex.clear();
 		}
+
 		void shrink_to_fit()//尽量不使用
 		{
 			dataVector.shrink_to_fit();
@@ -217,6 +220,7 @@ namespace ebbglow::core
 			}
 			entityToIndex.shrink_to_fit();
 		}
+
 		void sync(const ComponentPool<T>* other)//仅对数据进行同步，请配合双缓冲使用
 		{
 			dataVector = other->dataVector;

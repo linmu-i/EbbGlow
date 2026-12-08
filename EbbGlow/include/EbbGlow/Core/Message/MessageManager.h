@@ -6,7 +6,6 @@
 #include <EbbGlow/Core/ECS.h>
 #include <EbbGlow/Core/Message/MessageType.h>
 #include <EbbGlow/Core/Message/MessageTypeManager.h>
-#include <EbbGlow/Utils/ThreadPool.h>
 
 namespace ebbglow::core
 {
@@ -27,8 +26,6 @@ namespace ebbglow::core
 		std::vector<std::unique_ptr<MessageBase>> msgBroadcastList1;
 
 		bool active = true;
-
-		std::mutex mutex;
 
 		MessageTypeManager messageTypeManager;
 
@@ -63,8 +60,6 @@ namespace ebbglow::core
 		void unsubscribe(entity id);//取消订阅，将不会收到任何消息
 
 		void sendAll();//发送所有消息到目标消息列表
-
-		void sendAll(utils::ThreadPool& tp);//发送所有消息到目标消息列表
 
 		void swap();//清除活跃消息及已发送消息队列，并切换活跃区
 	};

@@ -22,13 +22,12 @@ namespace ebbglow::ui::yui
 	class ClickDispatchSystem : public core::SystemBase
 	{
 	private:
-		std::unique_ptr<std::mutex> mtx;
 		std::vector<ClickRequest> requests;
 		
 		core::World2D* world = nullptr;
 
 	public:
-		ClickDispatchSystem(core::World2D& world) : world(&world), mtx(std::make_unique<std::mutex>()) {};
+		ClickDispatchSystem(core::World2D& world) : world(&world) {};
 		void update() override;
 		void addRequest(ClickRequest request);
 	};
