@@ -15,13 +15,14 @@ namespace ebbglow::core
 
 		uiLayer.sort();
 		uiLayer.draw();
-
-		uiLayer.clear();
-		unitsLayer.clear();
 	}
 
 	void World2D::update()
 	{
+		uiLayer.clear();
+		unitsLayer.clear();
+		drawArena.reset();
+
 		for (size_t i = 0; i < waitDelete.size(); ++i)
 		{
 			entity id = waitDelete[i];
@@ -76,5 +77,15 @@ namespace ebbglow::core
 		}
 		messageManager.swap();
 		++framesCount;
+	}
+
+	entity World2D::getNewId()
+	{
+		return entityManager.getId();
+	}
+
+	void World2D::recycleId(entity id)
+	{
+		entityManager.recycleId(id);
 	}
 }

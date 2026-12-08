@@ -62,5 +62,22 @@ namespace ebbglow::core
 		void sendAll();//发送所有消息到目标消息列表
 
 		void swap();//清除活跃消息及已发送消息队列，并切换活跃区
+
+		template<typename T>
+		MessageTypeId registeredType()
+		{
+			return messageTypeManager.registeredType<T>();
+		}
+
+		std::type_index getType(MessageTypeId id)
+		{
+			return messageTypeManager.getType(id);
+		}
+
+		template<typename T>
+		MessageTypeId getId()
+		{
+			return messageTypeManager.getId<T>();
+		}
 	};
 }

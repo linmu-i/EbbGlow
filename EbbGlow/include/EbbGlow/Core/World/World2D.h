@@ -6,6 +6,7 @@
 #include <EbbGlow/Core/World/WorldType.h>
 #include <EbbGlow/Resources/Resources.h>
 #include <EbbGlow/Utils/Types.h>
+#include <EbbGlow/Utils/Arena.h>
 
 namespace ebbglow::core
 {
@@ -28,6 +29,8 @@ namespace ebbglow::core
 
 		utils::ThreadPool* threadPool = nullptr;
 
+		utils::Arena<DrawBase> drawArena;
+
 		template<typename T>
 		ComponentPool<T>* getPool0()
 		{
@@ -41,6 +44,7 @@ namespace ebbglow::core
 				return nullptr;
 			}
 		}
+
 		template<typename T>
 		ComponentPool<T>* getPool1()
 		{
@@ -54,6 +58,7 @@ namespace ebbglow::core
 				return nullptr;
 			}
 		}
+
 	public:
 		uint64_t framesCount = 0;
 
@@ -83,6 +88,7 @@ namespace ebbglow::core
 			waitAdd.emplace(std::type_index(typeid(T)), std::unique_ptr<AddBufferBase>(new AddBuffer<T>(pool0, pool1)));
 			return *this;
 		}
+
 		template<typename T>
 		DoubleBuffered<ComponentPool<T>*>* getDoubleBuffer()
 		{
@@ -96,6 +102,7 @@ namespace ebbglow::core
 				return static_cast<DoubleBuffered<ComponentPool<T>*>*>(it->second.get());
 			}
 		}
+
 		template<typename T>
 		World2D& addSystem(T&& sys, SystemPriorityT priority = SystemPriority::Normal, SystemExecutionPolicies exePolicies = SystemExecutionPolicies::Sequential)
 		{
@@ -113,6 +120,7 @@ namespace ebbglow::core
 			*it = SystemItem{ std::move(sysPtr), priority, exePolicies };
 			return *this;
 		}
+
 		template<typename T>
 		T* getSystem()
 		{
@@ -135,7 +143,9 @@ namespace ebbglow::core
 			createUnit(id, std::forward<Args>(args)...);
 			return *this;
 		}
+
 		inline void createUnit(entity) noexcept {}
+
 		void deleteUnit(entity id)
 		{
 			waitDelete.push_back(id);
@@ -169,5 +179,24 @@ namespace ebbglow::core
 
 		void draw();
 		void update();
+
+		entity getNewId();
+		void recycleId(entity id);
+
+		template<typename T, typename... Args>
+		T* createUIDraw(DrawPriorityT priority, Args&&... args)
+		{
+			auto* p = drawArena.create<T>(std::forward<Args>(args)...);
+			uiLayer.addRef(p, priority);
+			return p;
+		}
+
+		template<typename T, typename... Args>
+		T* createUnitDraw(DrawPriorityT priority, Args&&... args)
+		{
+			auto* p = drawArena.create<T>(std::forward<Args>(args)...);
+			unitsLayer.addRef(p, priority);
+			return p;
+		}
 	};
 }
