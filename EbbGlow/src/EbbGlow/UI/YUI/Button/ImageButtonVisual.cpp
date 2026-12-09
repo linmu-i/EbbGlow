@@ -118,8 +118,8 @@ namespace ebbglow::ui::yui
 				Rect rect = *ctrl->interactiveArea;
 
 				auto* layerCom = layer->active()->get(id);
-				layerCom->layer->add(std::make_unique<ImageButtonVisualDraw>(
-					rect, transform, viewPortOpt, *icon, act.fitMode, act.tint), layerCom->priority);
+				layerCom->layer->create<ImageButtonVisualDraw>(layerCom->priority,
+					rect, transform, viewPortOpt, *icon, act.fitMode, act.tint);
 			});
 	}
 }

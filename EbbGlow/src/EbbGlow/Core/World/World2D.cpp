@@ -21,7 +21,6 @@ namespace ebbglow::core
 	{
 		uiLayer.clear();
 		unitsLayer.clear();
-		drawArena.reset();
 
 		for (size_t i = 0; i < waitDelete.size(); ++i)
 		{

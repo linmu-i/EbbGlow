@@ -1,5 +1,8 @@
 #pragma once
 
+#include <vector>
+
+#include <EbbGlow/Utils/Arena.h>
 #include <EbbGlow/Core/ECS.h>
 #include <EbbGlow/Core/Message.h>
 
@@ -21,22 +24,20 @@ namespace ebbglow::core
 	class Layer
 	{
 	private:
-		std::vector<std::unique_ptr<DrawBase>> storageArr;
+		utils::Arena<DrawBase> arena;
 		std::vector<LayerItem> drawArr;
 
 	public:
 		Layer() = default;
-		Layer& add(std::unique_ptr<DrawBase>&& package, DrawPriorityT priority)
+
+		template<typename T, typename... Args>
+		T* create(DrawPriorityT priority, Args&&... args)
 		{
-			storageArr.push_back(std::move(package));
-			drawArr.push_back({storageArr.back().get(), priority});
-			return *this;
+			auto* p = arena.create<T>(std::forward<Args>(args)...);
+			drawArr.push_back({ p, priority });
+			return p;
 		}
-		Layer& addRef(DrawBase* package, DrawPriorityT priority)
-		{
-			drawArr.push_back({package,	priority});
-			return *this;
-		}
+
 		void draw()
 		{
 			for (auto& pktRef : drawArr)
@@ -44,11 +45,13 @@ namespace ebbglow::core
 				pktRef.pkt->draw();
 			}
 		}
+
 		void clear() noexcept
 		{
-			storageArr.clear();
 			drawArr.clear();
+			arena.reset();
 		}
+
 		auto begin() noexcept { return drawArr.begin(); }
 		auto end() noexcept { return drawArr.end(); }
 		void sort() noexcept

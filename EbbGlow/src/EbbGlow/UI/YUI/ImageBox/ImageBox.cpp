@@ -30,7 +30,7 @@ namespace ebbglow::ui::yui
 				Transform finalTrans = GetFinalTransform(GetTransforms(trans->active(), id));
 				LayerCom& layerCom = *layer->active()->get(id);
 				auto scissorRect = GetFinalViewPort(viewPort->active(), trans->active(), id);
-				layerCom.layer->add(std::make_unique<ImageBoxDraw>(imgBox, scissorRect, finalTrans), layerCom.priority);
+				layerCom.layer->create<ImageBoxDraw>(layerCom.priority, imgBox, scissorRect, finalTrans);
 			});
 	}
 

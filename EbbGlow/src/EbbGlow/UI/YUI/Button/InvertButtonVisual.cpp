@@ -161,9 +161,9 @@ namespace ebbglow::ui::yui
 				Rect rect = *ctrl->interactiveArea;
 
 				auto* layerCom = layer->active()->get(id);
-				layerCom->layer->add(std::make_unique<InvertButtonVisualDraw>(
+				layerCom->layer->create<InvertButtonVisualDraw>(layerCom->priority,
 					rect, transform, viewPortOpt, fill, border, textColor,
-					act.font, act.fontSize, act.spacing, act.text, act.roundness), layerCom->priority);
+					act.font, act.fontSize, act.spacing, act.text, act.roundness);
 			});
 	}
 }

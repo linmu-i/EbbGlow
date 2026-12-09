@@ -24,7 +24,7 @@ namespace ebbglow::ui::yui
 	class FillButtonVisualDraw : public core::DrawBase
 	{
 	private:
-		const FillButtonVisual& visual;
+		FillButtonVisual visual;
 		Rect rect;
 		Transform transform;
 		std::optional<Rect> viewPort;

@@ -34,7 +34,7 @@ namespace ebbglow::ui::yui
 				auto viewPortOpt = GetFinalViewPort(viewPort->active(), trans->active(), id);
 
 				auto* layerCom = layer->active()->get(id);
-				layerCom->layer->add(std::make_unique<TextBoxDraw>(act, finalTrans, viewPortOpt), layerCom->priority);
+				layerCom->layer->create<TextBoxDraw>(layerCom->priority, act, finalTrans, viewPortOpt);
 			});
 	}
 

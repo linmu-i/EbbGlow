@@ -18,12 +18,12 @@ namespace ebbglow::ui::yui
 	class TextBoxDraw : public core::DrawBase
 	{
 	private:
-		TextBox& textBox;
+		TextBox textBox;
 		Transform transform;
 		std::optional<Rect> viewPort;
 
 	public:
-		TextBoxDraw(TextBox& textBox, Transform transform, std::optional<Rect> viewPort) : textBox(textBox),
+		TextBoxDraw(const TextBox& textBox, Transform transform, std::optional<Rect> viewPort) : textBox(textBox),
 			transform(transform), viewPort(viewPort) {
 		}
 

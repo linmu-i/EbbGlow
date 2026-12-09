@@ -6,7 +6,6 @@
 #include <EbbGlow/Core/World/WorldType.h>
 #include <EbbGlow/Resources/Resources.h>
 #include <EbbGlow/Utils/Types.h>
-#include <EbbGlow/Utils/Arena.h>
 
 namespace ebbglow::core
 {
@@ -28,8 +27,6 @@ namespace ebbglow::core
 		std::unordered_map<std::type_index, std::unique_ptr<AddBufferBase>> waitAdd;
 
 		utils::ThreadPool* threadPool = nullptr;
-
-		utils::Arena<DrawBase> drawArena;
 
 		template<typename T>
 		ComponentPool<T>* getPool0()
@@ -186,17 +183,13 @@ namespace ebbglow::core
 		template<typename T, typename... Args>
 		T* createUIDraw(DrawPriorityT priority, Args&&... args)
 		{
-			auto* p = drawArena.create<T>(std::forward<Args>(args)...);
-			uiLayer.addRef(p, priority);
-			return p;
+			return uiLayer.create<T>(priority, std::forward<Args>(args)...);
 		}
 
 		template<typename T, typename... Args>
 		T* createUnitDraw(DrawPriorityT priority, Args&&... args)
 		{
-			auto* p = drawArena.create<T>(std::forward<Args>(args)...);
-			unitsLayer.addRef(p, priority);
-			return p;
+			return unitsLayer.create<T>(priority, std::forward<Args>(args)...);
 		}
 	};
 }

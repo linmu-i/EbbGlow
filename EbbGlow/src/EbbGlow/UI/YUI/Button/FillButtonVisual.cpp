@@ -47,7 +47,7 @@ namespace ebbglow::ui::yui
 
 	void FillButtonVisualSystem::update()
 	{
-		visual->active()->forEach([this](core::entity id, FillButtonVisual& act)
+		visual->active()->forEach([this](core::entity id, FillButtonVisual&)
 			{
 				auto& ina = *visual->inactive()->get(id);
 				if (!IsVisible(control->active(), id)) return;
@@ -80,7 +80,7 @@ namespace ebbglow::ui::yui
 				auto rect = control->active()->get(id)->interactiveArea;
 
 				auto* layerCom = layer->active()->get(id);
-				layerCom->layer->add(std::make_unique<FillButtonVisualDraw>(act, *rect, transform, viewPortOpt), layerCom->priority);
+				layerCom->layer->create<FillButtonVisualDraw>(layerCom->priority, ina, *rect, transform, viewPortOpt);
 			});
 	}
 }

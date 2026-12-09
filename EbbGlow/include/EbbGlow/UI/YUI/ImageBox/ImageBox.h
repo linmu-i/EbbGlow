@@ -13,7 +13,7 @@ namespace ebbglow::ui::yui
 	class ImageBoxDraw : public core::DrawBase
 	{
 	private:
-		const ImageBox& imgBox;
+		ImageBox imgBox;
 		std::optional<Rect> scissorRect;
 		Transform transform;
 	public:
