@@ -128,9 +128,9 @@ namespace
 		int lineGap = 0;
 
 		ebbglow::resource::FontType fontType = ebbglow::resource::FontType::Default;
-		uint8_t onedgeValue = 128;
-		int sdfPadding = fontSize / 5;
-		float sdfScale = static_cast<float>(onedgeValue) / sdfPadding;
+		uint8_t onedgeValue = 0;
+		int sdfPadding = 0;
+		float sdfScale = 0;
 	};
 
 	enum class PlaceResult : uint8_t

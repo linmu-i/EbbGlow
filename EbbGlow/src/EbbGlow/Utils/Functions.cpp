@@ -9,6 +9,56 @@
 #include <raylib.h>
 #include "../Resources/ResourceCreator.h"
 
+namespace
+{
+	bool IsBreakPoint(int32_t codepoint)
+	{
+		// 1. ASCII 空白字符 (0-127)
+		// 注意：使用 static_cast<unsigned char> 是 std::isspace 的安全最佳实践
+		if (codepoint > 0 && codepoint < 128 && std::isspace(codepoint)) {
+			return true;
+		}
+
+		// 2. CJK 统一表意文字：基本区 + 扩展 A 区 (最常用，放在前面提高性能)
+		if ((0x3400 <= codepoint && codepoint <= 0x4DBF) ||  // CJK Extension A
+			(0x4E00 <= codepoint && codepoint <= 0x9FFF)) {  // CJK Basic (基本区)
+			return true;
+		}
+
+		// 3. 特殊的 CJK 字符：汉字“〇” (IDEOGRAPHIC NUMBER ZERO)
+		// 它位于 CJK 符号和标点区，但语义上是汉字，通常允许断行
+		if (codepoint == 0x3007) {
+			return true;
+		}
+
+		// 4. CJK 统一表意文字扩展区 B ~ F, I (位于第 2 辅助平面, Supplementary Ideographic Plane)
+		if ((0x20000 <= codepoint && codepoint <= 0x2A6DF) ||  // Ext B
+			(0x2A700 <= codepoint && codepoint <= 0x2B73F) ||  // Ext C
+			(0x2B740 <= codepoint && codepoint <= 0x2B81F) ||  // Ext D
+			(0x2B820 <= codepoint && codepoint <= 0x2CEAF) ||  // Ext E
+			(0x2CEB0 <= codepoint && codepoint <= 0x2EBEF) ||  // Ext F
+			(0x2EBF0 <= codepoint && codepoint <= 0x2EE5F)) {  // Ext I
+			return true;
+		}
+
+		// 5. CJK 统一表意文字扩展区 G, H, J (位于第 3 辅助平面, Tertiary Ideographic Plane)
+		if ((0x30000 <= codepoint && codepoint <= 0x3134F) ||  // Ext G
+			(0x31350 <= codepoint && codepoint <= 0x323AF) ||  // Ext H
+			(0x323B0 <= codepoint && codepoint <= 0x3347F)) {  // Ext J
+			return true;
+		}
+
+		// 6. CJK 兼容表意文字 (为了兼容旧编码如 Big5/GB2312 而单独收录的变体字)
+		if ((0xF900 <= codepoint && codepoint <= 0xFAFF) ||    // Compatibility Ideographs
+			(0x2F800 <= codepoint && codepoint <= 0x2FA1F)) {  // Compatibility Ideographs Supplement
+			return true;
+		}
+
+		// 其他字符（如英文字母、标点符号、Emoji等）不作为 CJK 断点
+		return false;
+	}
+}
+
 namespace ebbglow::utils
 {
 	Vec2 MeasureTextSize(const rsc::SharedFont& font, const std::string& text, float textSize, float spacing) noexcept
@@ -113,183 +163,6 @@ namespace ebbglow::utils
 		std::vector<int> codepoints = ToCodepoints(text);
 		return DynamicLoadFont(fontData, codepoints, fontSize, type);
 	}
-
-
-
-
-	/*
-	struct WidthCache {
-		const Font& font;
-		float fontSize;
-		float spacing;
-		mutable std::unordered_map<int, float> cache; // mutable 允许 const 方法修改
-
-		WidthCache(const Font& f, float fs, float sp) : font(f), fontSize(fs), spacing(sp) {}
-
-		// 返回单个字符的 advance 宽度（不含后续 spacing）
-		float getWidth(int codepoint) const {
-			auto it = cache.find(codepoint);
-			if (it != cache.end()) return it->second;
-
-			float width = 0.0f;
-
-			// 尝试用 GetGlyphInfo（Raylib 4.2+）
-			GlyphInfo gi = GetGlyphInfo(font, codepoint);
-			if (gi.advanceX > 0) {
-				// Raylib 的 GlyphInfo.advanceX 是 0..1 范围？不，是像素单位，但基于 font.baseSize
-				// 实际宽度 = advanceX * (fontSize / font.baseSize)
-				width = gi.advanceX * fontSize / static_cast<float>(font.baseSize);
-			}
-			else {
-				// Fallback: 构造单字符 UTF-8 并测量（仅一次）
-				char* u8 = LoadUTF8(&codepoint, 1);
-				if (u8) {
-					Vector2 size = MeasureTextEx(font, u8, fontSize, 0.0f); // 注意：spacing 单独加！
-					width = size.x;
-					UnloadUTF8(u8);
-				}
-				else {
-					width = 0.0f;
-				}
-			}
-
-			// 缓存（线程不安全，如需并发可加 mutex，但排版通常单线程）
-			cache[codepoint] = width;
-			return width;
-		}
-
-		// 计算一段 [begin, end) 的总宽度（含 spacing）
-		float measureRange(const int* cp, int begin, int end) const {
-			if (begin >= end) return 0.0f;
-			float sum = 0.0f;
-			for (int i = begin; i < end; ++i) {
-				sum += getWidth(cp[i]);
-				if (i > begin) sum += spacing; // 第一个字符后才加 spacing
-			}
-			return sum;
-		}
-	};
-
-	std::vector<std::vector<int>> TextLineCalculateWithWordWrap(
-		const std::string& text,
-		float fontSize,
-		float spacing,
-		const rsc::SharedFont& font,
-		float maxLength) noexcept
-	{
-		if (text.empty() || maxLength <= 0.0f) {
-			return {};
-		}
-
-		// Step 1: 加载 Codepoints
-		int codepointsCount = 0;
-		int* codepoints = ::LoadCodepoints(text.c_str(), &codepointsCount);
-		if (codepointsCount <= 0 || !codepoints) {
-			return {};
-		}
-
-		// Step 2: 构建宽度缓存
-		WidthCache wcache(*static_cast<Font*>(font.get()), fontSize, spacing);
-
-		std::vector<std::vector<int>> result;
-		int begin = 0;
-
-		while (begin < codepointsCount) {
-			// === 1. 查找最近的硬换行符 '\n' ===
-			int hardBreak = -1;
-			for (int i = begin; i < codepointsCount; ++i) {
-				if (codepoints[i] == '\n') {
-					hardBreak = i;
-					break;
-				}
-			}
-
-			// === 2. 确定初始断点 ===
-			int end = codepointsCount;
-			if (hardBreak != -1) {
-				end = hardBreak + 1; // 包含 '\n'
-			}
-
-			// === 3. 测量当前段，若超长则尝试软断 ===
-			float lineWidth = wcache.measureRange(codepoints, begin, end);
-			if (lineWidth > maxLength) {
-				// 情况 A: 有硬换行但超长 → 忽略硬换行，尝试软断（实际罕见）
-				// 情况 B: 无硬换行 → 尝试找空格或强制截断
-
-				// 先找 [begin, min(end, codepointsCount)) 中最后一个空格
-				int lastSpace = -1;
-				int limit = std::min(end, codepointsCount);
-				for (int i = begin; i < limit; ++i) {
-					if (codepoints[i] == ' ') {
-						lastSpace = i;
-					}
-				}
-
-				if (lastSpace != -1) {
-					// 尝试断在空格后
-					end = lastSpace + 1;
-					lineWidth = wcache.measureRange(codepoints, begin, end);
-				}
-
-				// 若仍超长（或无空格），强制贪心截断
-				if (lineWidth > maxLength) {
-					end = begin;
-					lineWidth = 0.0f;
-					// 贪心添加字符直到再加一个就超
-					while (end < codepointsCount) {
-						float nextWidth = lineWidth
-							+ wcache.getWidth(codepoints[end])
-							+ (end > begin ? spacing : 0.0f);
-						if (nextWidth > maxLength) break;
-						lineWidth = nextWidth;
-						end++;
-					}
-					// 至少保留一个字符（防死循环）
-					if (end == begin && begin < codepointsCount) {
-						end = begin + 1;
-					}
-				}
-			}
-
-			// === 4. Trim 首尾空格（不影响原始索引）===
-			int trimBegin = begin;
-			int trimEnd = end;
-
-			// 跳过行首空格
-			while (trimBegin < trimEnd && codepoints[trimBegin] == ' ') {
-				trimBegin++;
-			}
-			// 跳过行尾空格（注意：'\n' 已包含在 [begin, end) 中，但 trim 时应去掉）
-			while (trimEnd > trimBegin &&
-				(codepoints[trimEnd - 1] == ' ' || codepoints[trimEnd - 1] == '\n')) {
-				trimEnd--;
-			}
-
-			// === 5. 压入非空行 ===
-			if (trimEnd > trimBegin) {
-				result.emplace_back(codepoints + trimBegin, codepoints + trimEnd);
-			}
-
-			// === 6. 更新 begin ===
-			begin = end;
-
-			// 跳过刚处理的 '\n'（如果 end 止于 '\n'）
-			if (begin > 0 && begin <= codepointsCount && codepoints[begin - 1] == '\n') {
-				// 已包含 \n，前进一位
-				// （注意：trim 时已去除，但 begin 仍指向 \n 后）
-				// 实际上：若 end = i+1 且 codepoints[i]=='\n'，则 begin = i+1，已跳过
-			}
-
-			// 跳过下一行开头的空格（为下一轮准备）
-			while (begin < codepointsCount && codepoints[begin] == ' ') {
-				begin++;
-			}
-		}
-		
-		UnloadCodepoints(codepoints);
-		return result;
-	}
-	*/
 
 struct CodepointsOwner {
 	int* data;
@@ -440,6 +313,97 @@ std::vector<std::vector<int>> TextLineCalculateWithWordWrap(
 
 	return result;
 }
+	
+	
+	
+	std::vector<std::vector<int>> WordWrap(const std::string_view sv, const rsc::SharedDynamicFont& font, float fontSize, float spacing, float maxWidth, bool hardBreak)
+	{
+		if (sv.empty()) return {};
+		if (!font.valid()) return {};
+
+		std::vector<std::vector<int>> result;
+		result.push_back({});
+
+		float activeWidth = 0;
+		int64_t lastBreakPoint = -1;
+		float breakPointWidth = 0;
+		float scale = static_cast<float>(fontSize) / font.fontSize();
+
+		for (size_t i = 0; i < sv.size();)
+		{
+			int codepointSize = 0;
+			int codepoint = ::GetCodepointNext(&sv[i], &codepointSize);
+			i += codepointSize;
+
+			if (codepoint == '\r') continue;
+			if (codepoint == '\n')
+			{
+				while (!hardBreak && !result.back().empty())
+				{
+					if (0 < result.back().back() && result.back().back() < 128 && isspace(result.back().back())) result.back().pop_back();
+					else break;
+				}
+				result.push_back({});
+				lastBreakPoint = -1;
+				activeWidth = 0;
+				continue;
+			}
+
+			auto glyph = font.getGlyphInfo(codepoint);
+			if (!glyph.glyphInfoOpt) continue;
+			activeWidth += glyph.glyphInfoOpt->advanceX * scale;
+
+			if (!hardBreak && IsBreakPoint(codepoint) && activeWidth <= maxWidth)
+			{
+				lastBreakPoint = static_cast<int64_t>(result.back().size()) + 1;
+				breakPointWidth = activeWidth;
+			}
+
+			if (activeWidth > maxWidth)
+			{
+				if (hardBreak || lastBreakPoint < 0 || activeWidth - breakPointWidth > maxWidth)
+				{
+					result.push_back({});
+					result.back().push_back(codepoint);
+					activeWidth = glyph.glyphInfoOpt->advanceX * scale + spacing;
+					lastBreakPoint = -1;
+					breakPointWidth = 0;
+					continue;
+				}
+				else
+				{
+					if (!hardBreak && codepoint > 0 && codepoint < 128 && std::isspace(codepoint))
+					{
+						activeWidth -= glyph.glyphInfoOpt->advanceX * scale;
+						
+						continue;
+					}
+					result.push_back({});
+					auto& prev = result[result.size() - 2];
+					auto& next = result.back();
+					next.insert(next.end(), prev.begin() + lastBreakPoint, prev.end());
+					prev.erase(prev.begin() + lastBreakPoint, prev.end());
+					while (!prev.empty())
+					{
+						if (0 < prev.back() && prev.back() < 128 && isspace(prev.back())) prev.pop_back();
+						else break;
+					}
+					next.push_back(codepoint);
+					activeWidth = activeWidth - breakPointWidth;
+					lastBreakPoint = -1;
+					breakPointWidth = 0;
+					continue;
+				}
+			}
+			else
+			{
+				result.back().push_back(codepoint);
+				activeWidth += spacing;
+			}
+		}
+
+		return result;
+	}
 
 	float GetFrameTime() noexcept
 	{

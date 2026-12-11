@@ -73,24 +73,10 @@ set(COMPONENTS_SOURCES
 	"src/EbbGlow/Components/MessageCallback.cpp"
 )
 
-#[[
+
 set(VISUALNOVEL_SOURCES
-	"src/EbbGlow/VisualNovel/ScriptLoader/GlobalFunctions.cpp"
-	"src/EbbGlow/VisualNovel/ScriptLoader/MusicManager.cpp"
-	"src/EbbGlow/VisualNovel/ScriptLoader/SaveLoad.cpp"
-	"src/EbbGlow/VisualNovel/ScriptLoader/SceneFunctions.cpp"
-	"src/EbbGlow/VisualNovel/ScriptLoader/SceneTypes.cpp"
-	"src/EbbGlow/VisualNovel/ScriptLoader/ScriptData.cpp"
-	"src/EbbGlow/VisualNovel/ScriptLoader/ScriptLoader.cpp"
-	"src/EbbGlow/VisualNovel/UI/BackLog.cpp"
-	"src/EbbGlow/VisualNovel/UI/SLControl.cpp"
-	"src/EbbGlow/VisualNovel/UI/UIState.cpp"
-	"src/EbbGlow/VisualNovel/VisualNovel/ButtonAttachment.cpp"
-	"src/EbbGlow/VisualNovel/VisualNovel/ColorTween.cpp"
-	"src/EbbGlow/VisualNovel/VisualNovel/DrawToScreen.cpp"
-	"src/EbbGlow/VisualNovel/VisualNovel/MainTextBox.cpp"
-	"src/EbbGlow/VisualNovel/VisualNovel/VisualNovel.cpp"
-)]]
+	"src/EbbGlow/VisualNovel/UI/RevealTextBox/RevealTextBox.cpp"
+)
 
 target_sources(EbbGlow PRIVATE
 	${CORE_SOURCES}
@@ -99,7 +85,7 @@ target_sources(EbbGlow PRIVATE
 	${RESOURCES_SOURCES}
 	${UI_YUI_SOURCES}
 	${COMPONENTS_SOURCES}
-	#${VISUALNOVEL_SOURCES}
+	${VISUALNOVEL_SOURCES}
 )
 
 target_include_directories(EbbGlow PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
