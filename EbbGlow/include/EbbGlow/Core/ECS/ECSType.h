@@ -125,7 +125,7 @@ namespace ebbglow::core
 		}
 		void sync() override
 		{
-			inactive()->sync(active());
+			inactive()->sync(*active());
 		}
 	};
 }

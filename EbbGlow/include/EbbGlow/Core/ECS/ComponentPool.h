@@ -1,6 +1,8 @@
 #pragma once
 
 #include <vector>
+#include <concepts>
+#include <utility>
 
 #include <EbbGlow/Core/ECS/ECSType.h>
 #include <EbbGlow/Utils/ThreadPool.h>
@@ -11,7 +13,7 @@ namespace ebbglow::core
 	{
 	public:
 		ComponentPoolBase() = default;
-		virtual ComponentPoolBase& remove(const entity id) = 0;
+		virtual ComponentPoolBase& remove(entity id) = 0;
 		virtual ~ComponentPoolBase() = default;
 	};
 
@@ -26,15 +28,16 @@ namespace ebbglow::core
 	public:
 		ComponentPool() = default;
 
-		ComponentPool& add(const entity id, const T& dat)
+		template<typename... Args> requires std::constructible_from<T, Args...> && std::assignable_from<T&, T>
+		ComponentPool& add(entity id, Args&&... args)
 		{
 			if (id.index() < entityToIndex.size() && entityToIndex[id.index()] != InvalidIndex)
 			{
-				dataVector[entityToIndex[id.index()]] = dat;
+				dataVector[entityToIndex[id.index()]] = T(std::forward<Args>(args)...);
 				return *this;
 			}
 			indexToEntity.push_back(id);
-			dataVector.push_back(dat);
+			dataVector.emplace_back(std::forward<Args>(args)...);
 			if (id.index() >= entityToIndex.size())
 			{
 				entityToIndex.resize(static_cast<size_t>(id.index()) + 20, InvalidIndex);
@@ -43,51 +46,28 @@ namespace ebbglow::core
 			return *this;
 		}
 
-		ComponentPool& add(const entity id, T&& dat)
+		ComponentPool& remove(entity id) override
 		{
-			if (id.index() < entityToIndex.size() && entityToIndex[id.index()] != InvalidIndex)
+			if (id.index() >= entityToIndex.size()) return *this;
+			if (entityToIndex[id.index()] == InvalidIndex) return *this;
+			const size_t idx = entityToIndex[id.index()];
+
+			if (indexToEntity[idx].version() != id.version()) return *this;
+
+			const size_t lastIdx = dataVector.size() - 1;
+
+			if (idx != dataVector.size() - 1)
 			{
-				dataVector[entityToIndex[id.index()]] = std::move(dat);
-				return *this;
+				entityToIndex[static_cast<size_t>(indexToEntity[lastIdx].index())] = static_cast<EntityIndexT>(idx);
+				dataVector[idx] = std::move(dataVector[lastIdx]);
+				indexToEntity[idx] = indexToEntity[lastIdx];
 			}
-			indexToEntity.push_back(id);
-			dataVector.push_back(std::move(dat));
-			if (id.index() >= entityToIndex.size())
-			{
-				entityToIndex.resize(static_cast<size_t>(id.index()) + 20, InvalidIndex);
-			}
-			entityToIndex[static_cast<size_t>(id.index())] = static_cast<EntityIndexT>(dataVector.size() - 1);
+
+			dataVector.pop_back();
+			indexToEntity.pop_back();
+			entityToIndex[id.index()] = InvalidIndex;
+
 			return *this;
-		}
-
-		ComponentPool& remove(const entity id) override
-		{
-			if (id.index() >= entityToIndex.size())
-			{
-				return *this;
-			}
-			if (entityToIndex[id.index()] == InvalidIndex)
-			{
-				return *this;
-			}
-			else
-			{
-				const size_t idx = entityToIndex[id.index()];
-				const size_t lastIdx = dataVector.size() - 1;
-
-				if (idx != dataVector.size() - 1)
-				{
-					entityToIndex[static_cast<size_t>(indexToEntity[lastIdx].index())] = static_cast<EntityIndexT>(idx);
-					dataVector[idx] = std::move(dataVector[lastIdx]);
-					indexToEntity[idx] = indexToEntity[lastIdx];
-				}
-
-				dataVector.pop_back();
-				indexToEntity.pop_back();
-				entityToIndex[id.index()] = InvalidIndex;
-
-				return *this;
-			}
 		}
 
 		//call func(id, Compornent, args...)
@@ -155,36 +135,18 @@ namespace ebbglow::core
 			}
 		}
 
-		T* get(const entity id)
+		const T* get(entity id) const
 		{
-			if (id.index() >= entityToIndex.size())
-			{
-				return nullptr;
-			}
-			if (entityToIndex[id.index()] == InvalidIndex)
-			{
-				return nullptr;
-			}
-			else
-			{
-				return &dataVector[entityToIndex[id.index()]];
-			}
+			if (id.index() >= entityToIndex.size()) return nullptr;
+			auto index = entityToIndex[id.index()];
+			if (index == InvalidIndex) return nullptr;
+			if (indexToEntity[index].version() != id.version()) return nullptr;
+			return &dataVector[index];
 		}
 
-		const T* get(const entity id) const
+		T* get(entity id)
 		{
-			if (id.index() >= entityToIndex.size())
-			{
-				return nullptr;
-			}
-			if (entityToIndex[id.index()] == InvalidIndex)
-			{
-				return nullptr;
-			}
-			else
-			{
-				return &dataVector[entityToIndex[id.index()]];
-			}
+			return const_cast<T*>(std::as_const(*this).get(id));
 		}
 
 		size_t size() const
@@ -221,9 +183,9 @@ namespace ebbglow::core
 			entityToIndex.shrink_to_fit();
 		}
 
-		void sync(const ComponentPool<T>* other)//仅对数据进行同步，请配合双缓冲使用
+		void sync(const ComponentPool<T>& other)//仅对数据进行同步，请配合双缓冲使用
 		{
-			dataVector = other->dataVector;
+			dataVector = other.dataVector;
 		}
 	};
 }
