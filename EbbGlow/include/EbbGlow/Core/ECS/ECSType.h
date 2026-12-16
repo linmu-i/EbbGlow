@@ -19,6 +19,7 @@ namespace ebbglow::core
 	public:
 		constexpr entity() : idx(InvalidIndex), ver(0xffffffffu) {}
 		constexpr entity(EntityIndexT index, EntityVersionT version) : idx(index), ver(version) {}
+		constexpr entity(uint64_t value) : idx(static_cast<EntityIndexT>(value & 0xffffffffu)), ver(static_cast<EntityVersionT>((value >> 32) & 0xffffffffu)) {}
 		constexpr EntityIndexT index() const { return idx; }
 		constexpr EntityVersionT version() const { return ver; }
 		constexpr bool operator==(const entity& other) const
@@ -36,6 +37,11 @@ namespace ebbglow::core
 		constexpr bool operator>(const entity& other) const
 		{
 			return idx > other.idx;
+		}
+
+		uint64_t toUI64() const
+		{
+			return (static_cast<uint64_t>(ver) << 32) | static_cast<uint64_t>(idx);
 		}
 	};
 	
