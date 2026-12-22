@@ -128,20 +128,20 @@ namespace ebbglow::core
 			return nullptr;
 		}
 
+		inline void createUnit(entity) noexcept {}
+
 		template<typename T, typename...Args>
-		World2D& createUnit(entity id, T com, Args...args)
+		World2D& createUnit(entity id, T&& com, Args&&...args)
 		{
 			auto it = waitAdd.find(std::type_index(typeid(T)));
 			if (it != waitAdd.end())
 			{
-				AddBuffer<T>* buffer = static_cast<AddBuffer<T>*>((it->second).get());
+				AddBuffer<std::decay_t<T>>* buffer = static_cast<AddBuffer<std::decay_t<T>>*>((it->second).get());
 				buffer->addBuffer(id, std::forward<T>(com));
 			}
 			createUnit(id, std::forward<Args>(args)...);
 			return *this;
 		}
-
-		inline void createUnit(entity) noexcept {}
 
 		void deleteUnit(entity id)
 		{

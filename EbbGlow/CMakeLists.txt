@@ -12,6 +12,10 @@ target_include_directories(EbbGlow PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
 find_package(raylib REQUIRED)
 target_link_libraries(EbbGlow PRIVATE raylib)
 
+find_package(Lua REQUIRED)
+target_link_libraries(EbbGlow PUBLIC ${LUA_LIBRARIES})
+target_include_directories(EbbGlow PUBLIC ${LUA_INCLUDE_DIR})
+
 if (WIN32)
 	target_link_libraries(EbbGlow PUBLIC "winmm.lib")
 endif()
@@ -66,7 +70,7 @@ set(UI_YUI_SOURCES
 	"src/EbbGlow/UI/YUI/UILayout/ContextStack.cpp"
 	"src/EbbGlow/UI/YUI/UILayout/LayoutCom.cpp"
 	"src/EbbGlow/UI/YUI/Click/ClickDispatch.cpp"
-	"src/EbbGlow/UI/YUI/Button/ButtonMessage.cpp")
+	"src/EbbGlow/UI/YUI/Button/ButtonMessage.cpp" )
 
 set(COMPONENTS_SOURCES
 	"src/EbbGlow/Components/Children.cpp"
@@ -76,6 +80,9 @@ set(COMPONENTS_SOURCES
 
 set(VISUALNOVEL_SOURCES
 	"src/EbbGlow/VisualNovel/UI/RevealTextBox/RevealTextBox.cpp"
+	"src/EbbGlow/VisualNovel/Script/RevealTextBox.cpp"
+	"src/EbbGlow/VisualNovel/Script/InitScript.cpp"
+	"src/EbbGlow/VisualNovel/Type/Context.cpp"
 )
 
 target_sources(EbbGlow PRIVATE
