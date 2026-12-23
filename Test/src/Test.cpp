@@ -1,14 +1,22 @@
 #define _CRT_SECURE_NO_WARNINGS
 
-#include <cstdio>
-
 #include <EbbGlow/Graphics/Graphics.h>
 #include <EbbGlow/Utils/Control.h>
+#include <EbbGlow/Utils/Log.h>
 #include <EbbGlow/VisualNovel/UI/RevealTextBox/RevealTextBox.h>
 #include <EbbGlow/UI/YUI/YUI.h>
 #include <EbbGlow/VisualNovel/Script/InitScript.h>
 
 const char* FONT_PATH = R"(resource/font/Noto_Sans_SC/static/NotoSansSC-SemiBold.ttf)";
+
+namespace
+{
+	void LogLuaError(lua_State* co)
+	{
+		const char* message = lua_tostring(co, -1);
+		ebbglow::utils::WriteLog(ebbglow::utils::LogLevel::Error, message ? message : "unknown Lua error");
+	}
+}
 
 int main()
 {
@@ -34,7 +42,7 @@ int main()
 
 	if (luaL_loadfile(co, "script/main.lua") != LUA_OK)
 	{
-		std::printf("lua load error: %s\n", lua_tostring(co, -1));
+		LogLuaError(co);
 		return 1;
 	}
 
@@ -46,11 +54,23 @@ int main()
 		ui::yui::ViewPortCom{},
 		ui::yui::ButtonLogic{},
 		ui::yui::ButtonMessage{},
-		ui::yui::ButtonCallback{ .onClick = [co](core::World2D&, core::entity) {int _; lua_resume(co, nullptr, 0, &_); } }
+		ui::yui::ButtonCallback{ .onClick = [co](core::World2D&, core::entity)
+		{
+			int nres = 0;
+			int st = lua_resume(co, nullptr, 0, &nres);
+			if (st != LUA_OK && st != LUA_YIELD)
+			{
+				LogLuaError(co);
+			}
+		} }
 		);
 
 	int nres = 0;
-	lua_resume(co, nullptr, 0, &nres);
+	int st = lua_resume(co, nullptr, 0, &nres);
+	if (st != LUA_OK && st != LUA_YIELD)
+	{
+		LogLuaError(co);
+	}
 
 	/*
 	auto idList = ui::yui::layout::UICreator{ .world = &world, .beginDrawPriority = 100 } >> [&dyFont, btColor, co]

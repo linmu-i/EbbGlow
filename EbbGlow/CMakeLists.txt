@@ -37,6 +37,7 @@ set(UTILS_SOURCES
 	"src/EbbGlow/Utils/ThreadPool.cpp"
 	"src/EbbGlow/Utils/stb_truetype_implement.cpp"
 	"src/EbbGlow/Utils/Arena.cpp"
+	"src/EbbGlow/Utils/Log.cpp"
 )
 
 set(RESOURCES_SOURCES
@@ -82,6 +83,7 @@ set(VISUALNOVEL_SOURCES
 	"src/EbbGlow/VisualNovel/UI/RevealTextBox/RevealTextBox.cpp"
 	"src/EbbGlow/VisualNovel/Script/RevealTextBox.cpp"
 	"src/EbbGlow/VisualNovel/Script/InitScript.cpp"
+	"src/EbbGlow/VisualNovel/Script/Log.cpp"
 	"src/EbbGlow/VisualNovel/Type/Context.cpp"
 )
 
