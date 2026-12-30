@@ -175,6 +175,11 @@ namespace ebbglow::resource
 {
 	SharedDynamicFont::SharedDynamicFont() noexcept : data(nullptr) {}
 
+	SharedDynamicFont::SharedDynamicFont(const std::filesystem::path& fontPath, int fontSize, FontType fontType, utils::ThreadPool* threadPool, int texturePageWidth, int texturePageHeight) noexcept
+		: SharedDynamicFont(SharedFile(fontPath), fontSize, fontType, threadPool, texturePageWidth, texturePageHeight)
+	{
+	}
+
 	SharedDynamicFont::SharedDynamicFont(const SharedFile& fontFile, int fontSize, FontType fontType, utils::ThreadPool* threadPool, int texturePageWidth, int texturePageHeight, int padding, int sdfPadding, uint8_t onedgeValue, float sdfScale) noexcept : data(nullptr)
 	{
 		if (!fontFile.valid())

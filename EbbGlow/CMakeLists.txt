@@ -84,6 +84,10 @@ set(VISUALNOVEL_SOURCES
 	"src/EbbGlow/VisualNovel/Script/RevealTextBox.cpp"
 	"src/EbbGlow/VisualNovel/Script/InitScript.cpp"
 	"src/EbbGlow/VisualNovel/Script/Log.cpp"
+	"src/EbbGlow/VisualNovel/Script/YUI.cpp"
+	"src/EbbGlow/VisualNovel/Script/World.cpp"
+	"src/EbbGlow/VisualNovel/Script/Utility.cpp"
+	"src/EbbGlow/VisualNovel/Script/Resources.cpp"
 	"src/EbbGlow/VisualNovel/Type/Context.cpp"
 )
 

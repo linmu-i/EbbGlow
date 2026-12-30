@@ -1,37 +1,95 @@
 #include <EbbGlow/VisualNovel/Script/InitScript.h>
 #include <EbbGlow/VisualNovel/Script/Log.h>
+#include <EbbGlow/VisualNovel/Script/Resources.h>
 #include <EbbGlow/VisualNovel/Script/RevealTextBox.h>
+#include <EbbGlow/VisualNovel/Script/World.h>
+#include <EbbGlow/VisualNovel/Script/YUI.h>
 
 #include <EbbGlow/UI/YUI/YUI.h>
 #include <EbbGlow/Utils/Log.h>
+
+namespace
+{
+	using namespace ebbglow::visualnovel::script;
+
+	const luaL_Reg WorldFunctions[] =
+	{
+		{"GetNewId", GetNewId},
+		{nullptr, nullptr}
+	};
+
+	const luaL_Reg LogFunctions[] =
+	{
+		{"Debug", LogDebug},
+		{"Info", LogInfo},
+		{"Warning", LogWarning},
+		{"Error", LogError},
+		{nullptr, nullptr}
+	};
+
+	const luaL_Reg RevealTextBoxFunctions[] =
+	{
+		{"Create", CreateRevealTextBox},
+		{"Reset", RevealTextBoxReset},
+		{"Append", RevealTextBoxAppend},
+		{nullptr, nullptr}
+	};
+
+	const luaL_Reg YUIFunctions[] =
+	{
+		{"CreateTransformCom", YUICreateTransformCom},
+		{"CreateControlCom", YUICreateControlCom},
+		{"CreateViewPortCom", YUICreateViewPortCom},
+		{"CreateLayerCom", YUICreateLayerCom},
+		{"CreateTextBoxCom", YUICreateTextBoxCom},
+		{"CreateScrollContainerCom", YUICreateScrollContainerCom},
+
+		{"TransformAttachTo", YUITransformAttachTo},
+		{"ControlAttachTo", YUIControlAttachTo},
+		{"ViewPortAttachTo", YUIViewPortAttachTo},
+
+		{"CreateTextBox", YUICreateTextBox},
+		{"CreateScrollContainer", YUICreateScrollContainer},
+
+		{"SetTransform", YUISetTransform},
+		{"SetControl", YUISetControl},
+		{"SetViewPort", YUISetViewPort},
+		{"SetLayer", YUISetLayer},
+		{"SetTextBox", YUISetTextBox},
+		{"SetScrollContainer", YUISetScrollContainer},
+
+		{"SetPosition", YUISetPosition},
+		{"SetVisible", YUISetVisible},
+		{"SetActive", YUISetActive},
+		{"SetText", YUISetText},
+		{nullptr, nullptr}
+	};
+
+	void RegisterModule(lua_State* L, const char* name, const luaL_Reg* functions)
+	{
+		lua_newtable(L);
+		luaL_setfuncs(L, functions, 0);
+		lua_setfield(L, -2, name);
+	}
+}
 
 namespace ebbglow::visualnovel::script
 {
 	void ImportVN(const LuaState& L, Context& context)
 	{
 		lua_pushlightuserdata(L.get(), &context);
-		lua_setglobal(L.get(), Global::Context);
+		lua_setfield(L.get(), LUA_REGISTRYINDEX, Global::Context);
 
-		lua_pushcfunction(L.get(), CreateRevealTextBox);
-		lua_setglobal(L.get(), "CreateRevealTextBox");
+		lua_newtable(L.get());
 
-		lua_pushcfunction(L.get(), RevealTextBoxReset);
-		lua_setglobal(L.get(), "RevealTextBoxReset");
+		RegisterModule(L.get(), "world", WorldFunctions);
+		RegisterModule(L.get(), "log", LogFunctions);
+		RegisterModule(L.get(), "yui", YUIFunctions);
+		RegisterModule(L.get(), "revealTextBox", RevealTextBoxFunctions);
 
-		lua_pushcfunction(L.get(), RevealTextBoxAppend);
-		lua_setglobal(L.get(), "RevealTextBoxAppend");
+		lua_setglobal(L.get(), "ebbglow");
 
-		lua_pushcfunction(L.get(), LogDebug);
-		lua_setglobal(L.get(), "LogDebug");
-
-		lua_pushcfunction(L.get(), LogInfo);
-		lua_setglobal(L.get(), "LogInfo");
-
-		lua_pushcfunction(L.get(), LogWarning);
-		lua_setglobal(L.get(), "LogWarning");
-
-		lua_pushcfunction(L.get(), LogError);
-		lua_setglobal(L.get(), "LogError");
+		InitResources(L.get());
 	}
 
 	LuaState InitScript(Context& context)
