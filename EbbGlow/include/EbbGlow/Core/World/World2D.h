@@ -66,13 +66,11 @@ namespace ebbglow::core
 		MessageManager* getMessageManager() { return &messageManager; }
 
 		World2D() = default;
-		World2D& setThreadPool(utils::ThreadPool* tp)
+		World2D& setThreadPool(utils::ThreadPool& tp)
 		{
-			threadPool = tp;
+			threadPool = &tp;
 			return *this;
 		}
-
-		utils::ThreadPool* getThreadPool() { return threadPool; }
 
 		template<typename T>
 		World2D& addPool()

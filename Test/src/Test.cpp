@@ -24,19 +24,21 @@ int main()
 	
 	ebbglow::Init(1280, 720, "");
 	ebbglow::SetTargetFPS(120);
-	ebbglow::utils::ThreadPool threadPool{ 16 };
+	ebbglow::utils::ThreadPool worldtp{ 4 };
+	ebbglow::utils::ThreadPool threadPool{ 12 };
 
 	ebbglow::rsc::SharedFile fontData{ FONT_PATH };
 	ebbglow::rsc::SharedDynamicFont dyFont{ fontData, 80, ebbglow::rsc::FontType::SDF, &threadPool, 2048, 2048, 2, 16, 128, 128.0f / 16};
 
 	core::World2D world{};
+	world.setThreadPool(worldtp);
 
 	ui::yui::ApplyYUI(world);
 	visualnovel::ApplyRevealTextBox(world);
 
 	Color btColor = 0xff9999ff;
 
-	ebbglow::visualnovel::Context ctx{ .world = &world, .defaultFont = dyFont };
+	ebbglow::visualnovel::Context ctx{ .world = &world, .threadPool = &threadPool, .defaultFont = dyFont };
 	auto L = ebbglow::visualnovel::script::InitScript(ctx);
 	auto co = lua_newthread(L.get());
 

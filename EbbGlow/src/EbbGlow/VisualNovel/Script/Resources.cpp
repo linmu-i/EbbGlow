@@ -94,7 +94,7 @@ namespace ebbglow::visualnovel::script
 		}
 
 		void* p = lua_newuserdatauv(L, sizeof(rsc::SharedDynamicFont), 0);
-		new (p) rsc::SharedDynamicFont(path, fontSize, rsc::FontType::SDF, ctx.world->getThreadPool());
+		new (p) rsc::SharedDynamicFont(path, fontSize, rsc::FontType::SDF, ctx.threadPool);
 		
 		luaL_setmetatable(L, "ebbglow.resources.dynamicFont");
 		if (!static_cast<rsc::SharedDynamicFont*>(p)->valid())

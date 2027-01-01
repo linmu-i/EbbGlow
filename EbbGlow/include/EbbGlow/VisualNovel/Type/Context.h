@@ -8,6 +8,7 @@ namespace ebbglow::visualnovel
 	{
 		core::World2D* world = nullptr;
 		core::entity virtualCanvas = core::InvalidEntity;
+		utils::ThreadPool* threadPool = nullptr;
 
 		rsc::SharedDynamicFont defaultFont;
 	};
