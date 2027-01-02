@@ -23,7 +23,7 @@ namespace ebbglow::resource
 
 	SharedSound::SharedSound(const std::filesystem::path& soundPath) noexcept
 	{
-		data = new(std::nothrow) SoundBlock(1, LoadSound(reinterpret_cast<const char*>(soundPath.u8string().c_str())));
+		data = new(std::nothrow) SoundBlock(1, LoadSound(soundPath.string().c_str()));
 		if (data == nullptr)
 		{
 			return;

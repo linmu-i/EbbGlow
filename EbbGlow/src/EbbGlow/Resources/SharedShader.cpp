@@ -24,8 +24,8 @@ namespace ebbglow::resource
 
 	SharedShader::SharedShader(const std::filesystem::path& vs, const std::filesystem::path& fs) noexcept
 	{
-		std::string vsPath = vs.empty() ? "" : reinterpret_cast<const char*>(vs.u8string().c_str());
-		std::string fsPath = fs.empty() ? "" : reinterpret_cast<const char*>(fs.u8string().c_str());
+		std::string vsPath = vs.empty() ? "" : vs.string();
+		std::string fsPath = fs.empty() ? "" : fs.string();
 		data = new(std::nothrow) ShaderBlock(1, LoadShader(vsPath.empty() ? nullptr : vsPath.c_str(), fsPath.empty() ? nullptr : fsPath.c_str()));
 		if (data == nullptr)
 		{

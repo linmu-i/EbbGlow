@@ -23,17 +23,9 @@ namespace ebbglow::resource
 		other.data = nullptr;
 	}
 
-	SharedMusic::SharedMusic(const std::filesystem::path& musicPath) noexcept
+	SharedMusic::SharedMusic(const std::filesystem::path& musicPath) noexcept : data(nullptr)
 	{
-		std::string pathStr = musicPath.string();
-		std::filesystem::path path(musicPath);
-		if (path != musicPath)//有损转换，改为文件读取
-		{
-			*this = SharedMusic(SharedFile(musicPath));
-			return;
-		}
-
-		data = new(std::nothrow) MusicBlock(1, LoadMusicStream(pathStr.c_str()));
+		data = new(std::nothrow) MusicBlock(1, LoadMusicStream(musicPath.string().c_str()));
 		if (data == nullptr)
 		{
 			return;

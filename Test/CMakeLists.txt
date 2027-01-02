@@ -20,3 +20,5 @@ target_include_directories(EbbGlow_Test PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/incl
 target_sources(EbbGlow_Test PRIVATE
 	"src/Test.cpp"
 )
+
+ebbglow_embed_utf8_manifest(EbbGlow_Test)

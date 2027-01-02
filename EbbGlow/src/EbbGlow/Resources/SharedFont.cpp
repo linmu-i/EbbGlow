@@ -24,7 +24,7 @@ namespace ebbglow::resource
 		codepoints.push_back('1');
 		codepoints.push_back('1');
 		codepoints.push_back('1');
-		data = new(std::nothrow) FontBlock(1, LoadFontEx(reinterpret_cast<const char*>(path.u8string().c_str()), fontSize, codepoints.data(), static_cast<int>(codepoints.size())));
+		data = new(std::nothrow) FontBlock(1, LoadFontEx(path.string().c_str(), fontSize, codepoints.data(), static_cast<int>(codepoints.size())));
 		if (!data) return;
 		if (!::IsFontValid(static_cast<FontBlock*>(data)->font))
 		{

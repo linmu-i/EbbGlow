@@ -10,7 +10,7 @@ namespace ebbglow::resource
 
 	SharedTexture::SharedTexture(const std::filesystem::path& path) noexcept : data(nullptr)
 	{
-		data = new(std::nothrow) TextureBlock(1, ::LoadTexture(reinterpret_cast<const char*>(path.u8string().c_str())));
+		data = new(std::nothrow) TextureBlock(1, ::LoadTexture(path.string().c_str()));
 		if (data == nullptr)
 		{
 			return;

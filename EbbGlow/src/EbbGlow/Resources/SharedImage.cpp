@@ -10,7 +10,7 @@ namespace ebbglow::resource
 
 	SharedImage::SharedImage(const std::filesystem::path& path) noexcept : data(nullptr)
 	{
-		data = new(std::nothrow) ImageBlock(1, ::LoadImage(reinterpret_cast<const char*>(path.u8string().c_str())));
+		data = new(std::nothrow) ImageBlock(1, ::LoadImage(path.string().c_str()));
 		if (data == nullptr)
 		{
 			return;
@@ -29,7 +29,7 @@ namespace ebbglow::resource
 		{
 			return;
 		}
-		data = new(std::nothrow) ImageBlock(1, ::LoadImageFromMemory(reinterpret_cast<const char*>(file.fileExtension().u8string().c_str()), file.get(), static_cast<int>(file.size())));
+		data = new(std::nothrow) ImageBlock(1, ::LoadImageFromMemory(file.fileExtension().string().c_str(), file.get(), static_cast<int>(file.size())));
 		if (data == nullptr)
 		{
 			return;
